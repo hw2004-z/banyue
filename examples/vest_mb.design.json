@@ -1,0 +1,73 @@
+{
+  "name": "VEST-MB",
+  "version": "0.1",
+  "mcu": "ESP32-C3-MINI-1",
+  "board_size_mm": [45, 35],
+  "pins": [
+    {"signal": "I2C_SDA", "gpio": 4, "peripheral": "I2C", "locked": true},
+    {"signal": "I2C_SCL", "gpio": 5, "peripheral": "I2C", "locked": true},
+    {"signal": "BREATH_ADC", "gpio": 0, "peripheral": "ADC"},
+    {"signal": "MOTOR_DRIVE", "gpio": 6, "peripheral": "PWM"},
+    {"signal": "MODE_KEY", "gpio": 7, "peripheral": "GPIO"},
+    {"signal": "STATUS_LED", "gpio": 10, "peripheral": "GPIO"},
+    {"signal": "PAIR_KEY", "gpio": 3, "peripheral": "GPIO", "locked": true}
+  ],
+  "components": [
+    {"ref": "U1", "value": "ESP32-C3-MINI-1", "footprint": "ESP32-C3-MINI-1", "locked": true},
+    {"ref": "U2", "value": "LSM6DS3TR-C", "footprint": "LGA-14", "locked": true},
+    {"ref": "U3", "value": "ADS1115", "footprint": "VSSOP-10"},
+    {"ref": "U4", "value": "TP4056", "footprint": "SOP-8"},
+    {"ref": "U5", "value": "DW01A", "footprint": "SOT-23-6"},
+    {"ref": "Q1", "value": "FS8205A", "footprint": "TSSOP-8"},
+    {"ref": "Q2", "value": "AO3400", "footprint": "SOT-23"},
+    {"ref": "D1", "value": "SS14", "footprint": "SMA"},
+    {"ref": "U6", "value": "ME6211C33", "footprint": "SOT-23-5"},
+    {"ref": "J1", "value": "TYPE-C-31-M-12", "footprint": "USB-C-16P", "manufacturer_part": "C165948", "locked": true},
+    {"ref": "J2", "value": "JST-PH2.0", "footprint": "CONN-2P", "locked": true},
+    {"ref": "J3", "value": "呼吸带2Pin", "footprint": "CONN-2P"},
+    {"ref": "M1", "value": "0820扁平马达", "footprint": "MOTOR-2P"},
+    {"ref": "SW1", "value": "模式键", "footprint": "SMD-3x4"},
+    {"ref": "SW2", "value": "配对键", "footprint": "SMD-3x4"},
+    {"ref": "LED1", "value": "WS2812B", "footprint": "LED-5050"},
+    {"ref": "R1", "value": "2.4kΩ", "footprint": "R0603", "manufacturer_part": "C114611"},
+    {"ref": "R2", "value": "10kΩ", "footprint": "R0603", "manufacturer_part": "C5545157"},
+    {"ref": "R3", "value": "5.1kΩ", "footprint": "R0603", "manufacturer_part": "C269716"},
+    {"ref": "R4", "value": "5.1kΩ", "footprint": "R0603", "manufacturer_part": "C269716"}
+  ],
+  "nets": [
+    {"name": "GND", "members": ["U1:GND", "U2:GND", "U3:GND", "U4:GND", "U5:GND", "U6:GND", "Q1:S2", "J1:GND", "J2:-", "J3:2", "M1:-", "R1:2", "R3:2", "R4:2", "SW1:2", "SW2:2"]},
+    {"name": "3V3", "members": ["U6:OUT", "U1:3V3", "U2:VDD", "U3:VDD", "LED1:VDD", "R2:1"]},
+    {"name": "VBAT", "members": ["J2:+", "U4:BAT", "U5:VDD", "U6:IN", "M1:+"]},
+    {"name": "BAT_MINUS", "members": ["J2:-", "U5:CS", "Q1:S1"]},
+    {"name": "USB_5V", "members": ["J1:VBUS", "U4:IN", "U4:CE"]},
+    {"name": "PROG", "members": ["U4:PROG", "R1:1"]},
+    {"name": "EN", "members": ["U1:EN", "R2:2"]},
+    {"name": "CC1", "members": ["J1:CC1", "R3:1"]},
+    {"name": "CC2", "members": ["J1:CC2", "R4:1"]},
+    {"name": "I2C_SDA", "members": ["U1:GPIO4", "U2:SDA", "U3:SDA"]},
+    {"name": "I2C_SCL", "members": ["U1:GPIO5", "U2:SCL", "U3:SCL"]},
+    {"name": "BREATH_ADC", "members": ["U3:AIN0", "J3:1"]},
+    {"name": "MOTOR_DRIVE", "members": ["U1:GPIO6", "Q2:G"]},
+    {"name": "MOTOR_N", "members": ["Q2:D", "M1:-", "D1:A"]},
+    {"name": "MODE_KEY", "members": ["U1:GPIO7", "SW1:1"]},
+    {"name": "PAIR_KEY", "members": ["U1:GPIO3", "SW2:1"]},
+    {"name": "STATUS_LED", "members": ["U1:GPIO10", "LED1:DI"]},
+    {"name": "OD", "members": ["U5:OD", "Q1:G1"]},
+    {"name": "OC", "members": ["U5:OC", "Q1:G2"]}
+  ],
+  "locked": {
+    "board_size_mm": [45, 35],
+    "corner_radius_mm": 3,
+    "mounting_holes": 4,
+    "usb_c": "J1 位于板左侧，TYPE-C-31-M-12，仅供电，数据脚 NC",
+    "battery_connector": "JST-PH2.0，板背面",
+    "imu_orientation": "器件轴向与板边平行",
+    "antenna_keepout_mm": 15,
+    "motor_imu_min_mm": 10,
+    "power_tree": "USB-C 5V -> TP4056 -> DW01A/FS8205A -> ME6211 -> 3V3",
+    "known_issues": [
+      "Slot Region to Track ×2：USB_5V 与 J1 金属化外壳槽位间距 0 / 4.6 mil，本版接受，打样前人工确认",
+      "DFM 自动预检在 CLI 会话不可用（NOT_PRIVATE），需人工复核 6.5 mil 间距与钻孔规格"
+    ]
+  }
+}

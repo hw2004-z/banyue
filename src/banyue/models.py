@@ -1,0 +1,233 @@
+"""设计模型：一份可被 EDA 生成、审计与 BSP 生成共同消费的板级描述。"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Literal
+
+# ESP32-C3 启动 strapping 引脚，关键输出不得占用。
+STRAPPING_PINS = {2, 8, 9}
+
+
+def parse_gpio(value: Any) -> int:
+    """接受 4、"4"、"GPIO4" 三种写法，统一成整数。"""
+    if isinstance(value, bool):
+        raise ValueError("GPIO 不能是布尔值")
+    if isinstance(value, int):
+        gpio = value
+    elif isinstance(value, str):
+        text = value.strip().upper()
+        if text.startswith("GPIO"):
+            text = text[4:]
+        if not text.isdigit():
+            raise ValueError(f"无法解析 GPIO: {value!r}")
+        gpio = int(text)
+    else:
+        raise ValueError(f"GPIO 类型错误: {type(value).__name__}")
+    if gpio < 0:
+        raise ValueError(f"GPIO 不能为负数: {gpio}")
+    return gpio
+
+
+@dataclass
+class PinAssignment:
+    signal: str
+    gpio: int
+    peripheral: str = ""
+    notes: str = ""
+    locked: bool = False
+    allow_strapping: bool = False
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "PinAssignment":
+        return cls(
+            signal=str(data["signal"]).strip(),
+            gpio=parse_gpio(data["gpio"]),
+            peripheral=str(data.get("peripheral", "")),
+            notes=str(data.get("notes", "")),
+            locked=bool(data.get("locked", False)),
+            allow_strapping=bool(data.get("allow_strapping", False)),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "signal": self.signal,
+            "gpio": self.gpio,
+            "peripheral": self.peripheral,
+            "notes": self.notes,
+            "locked": self.locked,
+            "allow_strapping": self.allow_strapping,
+        }
+
+
+@dataclass
+class Component:
+    ref: str
+    value: str
+    footprint: str = ""
+    manufacturer_part: str = ""
+    locked: bool = False
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Component":
+        return cls(
+            ref=str(data["ref"]).strip(),
+            value=str(data.get("value", "")),
+            footprint=str(data.get("footprint", "")),
+            manufacturer_part=str(data.get("manufacturer_part", "")),
+            locked=bool(data.get("locked", False)),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "ref": self.ref,
+            "value": self.value,
+            "footprint": self.footprint,
+            "manufacturer_part": self.manufacturer_part,
+            "locked": self.locked,
+        }
+
+
+@dataclass
+class Net:
+    name: str
+    members: list[str] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Net":
+        return cls(
+            name=str(data["name"]).strip(),
+            members=[str(item) for item in data.get("members", [])],
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "members": list(self.members)}
+
+
+@dataclass
+class BoardDesign:
+    name: str
+    version: str = "0.1"
+    mcu: str = ""
+    board_size_mm: tuple[float, float] | None = None
+    pins: list[PinAssignment] = field(default_factory=list)
+    components: list[Component] = field(default_factory=list)
+    nets: list[Net] = field(default_factory=list)
+    # 冻结项：改版前后必须逐项比对，键值由设计者定义。
+    locked: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "BoardDesign":
+        size = data.get("board_size_mm")
+        if size is not None:
+            if not isinstance(size, (list, tuple)) or len(size) != 2:
+                raise ValueError("board_size_mm 必须是 [宽, 高]")
+            size = (float(size[0]), float(size[1]))
+        return cls(
+            name=str(data["name"]).strip(),
+            version=str(data.get("version", "0.1")),
+            mcu=str(data.get("mcu", "")),
+            board_size_mm=size,
+            pins=[PinAssignment.from_dict(item) for item in data.get("pins", [])],
+            components=[Component.from_dict(item) for item in data.get("components", [])],
+            nets=[Net.from_dict(item) for item in data.get("nets", [])],
+            locked=dict(data.get("locked", {})),
+        )
+
+    @classmethod
+    def load(cls, path: str | Path) -> "BoardDesign":
+        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "version": self.version,
+            "mcu": self.mcu,
+            "board_size_mm": list(self.board_size_mm) if self.board_size_mm else None,
+            "pins": [pin.to_dict() for pin in self.pins],
+            "components": [item.to_dict() for item in self.components],
+            "nets": [net.to_dict() for net in self.nets],
+            "locked": self.locked,
+        }
+
+    def pin(self, signal: str) -> PinAssignment | None:
+        target = signal.strip().upper()
+        for item in self.pins:
+            if item.signal.strip().upper() == target:
+                return item
+        return None
+
+    def validate(self) -> list["Issue"]:
+        issues: list[Issue] = []
+        seen_gpio: dict[int, str] = {}
+        seen_signal: set[str] = set()
+
+        for item in self.pins:
+            signal_key = item.signal.strip().upper()
+            if not signal_key:
+                issues.append(Issue("error", "PIN_EMPTY_SIGNAL", "存在空的信号名"))
+                continue
+            if signal_key in seen_signal:
+                issues.append(
+                    Issue("error", "PIN_DUPLICATE_SIGNAL", f"信号重复定义: {item.signal}")
+                )
+            seen_signal.add(signal_key)
+
+            if item.gpio in seen_gpio:
+                issues.append(
+                    Issue(
+                        "error",
+                        "PIN_DUPLICATE_GPIO",
+                        f"GPIO{item.gpio} 同时分配给 {seen_gpio[item.gpio]} 与 {item.signal}",
+                    )
+                )
+            else:
+                seen_gpio[item.gpio] = item.signal
+
+            if item.gpio in STRAPPING_PINS and not item.allow_strapping:
+                issues.append(
+                    Issue(
+                        "warning",
+                        "PIN_STRAPPING",
+                        f"GPIO{item.gpio}（{item.signal}）是启动 strapping 引脚，"
+                        "关键输出应避开或显式标记 allow_strapping",
+                    )
+                )
+
+        refs: set[str] = set()
+        for comp in self.components:
+            if not comp.ref:
+                issues.append(Issue("error", "COMP_EMPTY_REF", "存在空的器件位号"))
+                continue
+            if comp.ref in refs:
+                issues.append(Issue("error", "COMP_DUPLICATE_REF", f"位号重复: {comp.ref}"))
+            refs.add(comp.ref)
+
+        for net in self.nets:
+            if not net.name:
+                issues.append(Issue("error", "NET_EMPTY_NAME", "存在空网络名"))
+            if len(net.members) < 2:
+                issues.append(
+                    Issue(
+                        "warning",
+                        "NET_SINGLE_MEMBER",
+                        f"网络 {net.name} 少于两个连接点",
+                    )
+                )
+
+        return issues
+
+
+IssueLevel = Literal["error", "warning"]
+
+
+@dataclass(frozen=True)
+class Issue:
+    level: IssueLevel
+    code: str
+    message: str
+
+    def to_dict(self) -> dict[str, str]:
+        return {"level": self.level, "code": self.code, "message": self.message}

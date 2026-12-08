@@ -1,0 +1,212 @@
+"""banyue 命令行入口。"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any, Sequence
+
+from .bsp import write_bsp
+from .lceda import Envelope, LcedaCli, LcedaError
+from .models import BoardDesign
+from .report import generate_reports
+
+EXIT_OK = 0
+EXIT_FAIL = 1
+EXIT_ERROR = 2
+
+
+def _print_json(payload: Any) -> None:
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+
+
+def _print_envelope(envelope: Envelope) -> None:
+    _print_json(envelope.to_dict())
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    _print_envelope(LcedaCli().doctor())
+    return EXIT_OK
+
+
+def cmd_open(args: argparse.Namespace) -> int:
+    path = Path(args.path)
+    if not path.exists():
+        print(f"工程路径不存在: {path}", file=sys.stderr)
+        return EXIT_ERROR
+    envelope = LcedaCli().open_project(path, headless=args.headless)
+    _print_json({"ok": True, "session": envelope.value, "value": envelope.value})
+    return EXIT_OK
+
+
+def cmd_sessions(_: argparse.Namespace) -> int:
+    _print_envelope(LcedaCli().list_sessions())
+    return EXIT_OK
+
+
+def cmd_close(args: argparse.Namespace) -> int:
+    _print_envelope(LcedaCli().close_session(args.session, destroy=args.destroy))
+    return EXIT_OK
+
+
+def cmd_invoke(args: argparse.Namespace) -> int:
+    if bool(args.code) == bool(args.code_file):
+        print("--code 与 --code-file 必须二选一", file=sys.stderr)
+        return EXIT_ERROR
+    if args.args:
+        try:
+            invoke_args = json.loads(args.args)
+        except json.JSONDecodeError as exc:
+            print(f"--args 不是合法 JSON: {exc}", file=sys.stderr)
+            return EXIT_ERROR
+    else:
+        invoke_args = None
+    envelope = LcedaCli().invoke(
+        args.session,
+        code=args.code,
+        code_file=args.code_file,
+        fn=args.fn,
+        args=invoke_args,
+        timeout_ms=args.timeout,
+    )
+    _print_envelope(envelope)
+    return EXIT_OK
+
+
+def cmd_design_validate(args: argparse.Namespace) -> int:
+    try:
+        design = BoardDesign.load(args.file)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"设计文件读取失败: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    issues = design.validate()
+    errors = [item for item in issues if item.level == "error"]
+    warnings = [item for item in issues if item.level == "warning"]
+    failed = bool(errors) or (args.strict and bool(warnings))
+    _print_json(
+        {
+            "ok": not failed,
+            "board": design.name,
+            "version": design.version,
+            "counts": {"error": len(errors), "warning": len(warnings)},
+            "issues": [item.to_dict() for item in issues],
+        }
+    )
+    return EXIT_FAIL if failed else EXIT_OK
+
+
+def cmd_bsp_gen(args: argparse.Namespace) -> int:
+    try:
+        design = BoardDesign.load(args.file)
+        output = write_bsp(design, args.out)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"BSP 生成失败: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    _print_json(
+        {
+            "ok": True,
+            "board": design.name,
+            "version": design.version,
+            "generated": [str(output)],
+        }
+    )
+    return EXIT_OK
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    try:
+        design = BoardDesign.load(args.file)
+        outputs = generate_reports(design, args.out)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"文档生成失败: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    _print_json(
+        {
+            "ok": True,
+            "board": design.name,
+            "version": design.version,
+            "generated": [str(path) for path in outputs],
+        }
+    )
+    return EXIT_OK
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="banyue", description="板跃开发板Agent：设计、审计与固件同源生成"
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_doctor = sub.add_parser("doctor", help="探测 lceda-pro CLI 与会话状态")
+    p_doctor.set_defaults(func=cmd_doctor)
+
+    p_open = sub.add_parser("open", help="用 lceda-pro 打开工程并返回会话 ID")
+    p_open.add_argument("path", help="工程路径（.eprj/.eprj2/.eprj3/.elib）")
+    p_open.add_argument("--headless", action="store_true", help="无界面打开")
+    p_open.set_defaults(func=cmd_open)
+
+    p_sessions = sub.add_parser("sessions", help="列出 lceda-pro 会话")
+    p_sessions.set_defaults(func=cmd_sessions)
+
+    p_close = sub.add_parser("close", help="关闭会话")
+    p_close.add_argument("session", help="会话 ID")
+    p_close.add_argument("--destroy", action="store_true", help="同时关闭窗口")
+    p_close.set_defaults(func=cmd_close)
+
+    p_invoke = sub.add_parser("invoke", help="在会话内执行 JavaScript")
+    p_invoke.add_argument("session", help="会话 ID")
+    p_invoke.add_argument("--code", help="JavaScript 源码（函数体）")
+    p_invoke.add_argument("--code-file", help="从文件读取 JavaScript 源码")
+    p_invoke.add_argument("--fn", help="注册函数名，默认 run")
+    p_invoke.add_argument("--args", help="JSON 对象参数")
+    p_invoke.add_argument("--timeout", type=int, help="调用预算（毫秒）")
+    p_invoke.set_defaults(func=cmd_invoke)
+
+    p_design = sub.add_parser("design", help="设计模型操作")
+    design_sub = p_design.add_subparsers(dest="design_command", required=True)
+    p_validate = design_sub.add_parser("validate", help="校验设计模型 JSON")
+    p_validate.add_argument("file", help="设计模型 JSON 文件")
+    p_validate.add_argument("--strict", action="store_true", help="把 warning 视为失败")
+    p_validate.set_defaults(func=cmd_design_validate)
+
+    p_bsp = sub.add_parser("bsp", help="固件 BSP 生成")
+    bsp_sub = p_bsp.add_subparsers(dest="bsp_command", required=True)
+    p_bsp_gen = bsp_sub.add_parser("gen", help="生成 board_config.h")
+    p_bsp_gen.add_argument("file", help="设计模型 JSON 文件")
+    p_bsp_gen.add_argument("--out", required=True, help="输出目录")
+    p_bsp_gen.set_defaults(func=cmd_bsp_gen)
+
+    p_report = sub.add_parser("report", help="生成 WPS 可打开的 docx/xlsx/pptx")
+    p_report.add_argument("file", help="设计模型 JSON 文件")
+    p_report.add_argument("--out", required=True, help="输出目录")
+    p_report.set_defaults(func=cmd_report)
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return int(args.func(args))
+    except LcedaError as exc:
+        _print_json(
+            {
+                "ok": False,
+                "error": {
+                    "code": exc.code,
+                    "message": str(exc),
+                    "exit_code": exc.exit_code,
+                },
+            }
+        )
+        return EXIT_ERROR
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
