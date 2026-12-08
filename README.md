@@ -3,6 +3,8 @@
 > **以嘉立创EDA CLI 与 `.eprj3` 工程文件为起点**，把「构想 → 生成 → 打样 → 调试 → 交付」串成一条可追溯流水线。
 >
 > 参赛话题：`#嘉立创EDA AI生态热身赛`　赛道：AI Agent（独立 Agent / Agent Skill / Workflow）
+>
+> 仓库地址：https://github.com/hw2004-z/banyue
 
 ## 这是什么
 
