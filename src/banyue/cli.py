@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from .bsp import write_bsp
+from .flow import FlowRunner, diff_designs
 from .lceda import Envelope, LcedaCli, LcedaError
 from .models import BoardDesign
 from .report import generate_reports
@@ -134,6 +135,81 @@ def cmd_report(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_flow_build(args: argparse.Namespace) -> int:
+    try:
+        design = BoardDesign.load(args.file)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"设计文件读取失败: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    mode = "reuse" if args.reuse else ("project" if args.project and not args.new else "new")
+    stages = args.stage or ["project", "sch", "pcb", "verify", "export"]
+    if args.stage:
+        stages = ["project", *[item for item in stages if item != "project"]]
+    runner = FlowRunner(
+        design,
+        args.out,
+        project_path=args.project,
+        mode=mode,
+        session=args.session,
+        exe=args.exe,
+        layout=not args.no_layout,
+        route=not args.no_route,
+        project_name=getattr(args, "project_name", None),
+    )
+    report = runner.build(stages=stages)
+    _print_json(report)
+    return EXIT_OK if report["ok"] else EXIT_FAIL
+
+
+def cmd_flow_revise(args: argparse.Namespace) -> int:
+    try:
+        old = BoardDesign.load(args.old)
+        new = BoardDesign.load(args.new)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"设计文件读取失败: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    diff = diff_designs(old, new)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    diff_path = out / "design_diff.json"
+    diff_path.write_text(json.dumps(diff, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if diff["locked_broken"] and not args.force:
+        _print_json(
+            {
+                "ok": False,
+                "reason": "改版破坏了冻结约束，未进入 EDA 重建",
+                "diff": diff,
+                "diff_path": str(diff_path),
+            }
+        )
+        return EXIT_FAIL
+
+    mode = "new" if args.new else ("project" if args.project else "reuse")
+    runner = FlowRunner(
+        new,
+        out,
+        project_path=args.project,
+        mode=mode,
+        session=args.session,
+        exe=args.exe,
+        layout=not args.no_layout,
+        route=not args.no_route,
+        project_name=getattr(args, "project_name", None),
+    )
+    report = runner.build()
+    report["diff"] = diff
+    report["diff_path"] = str(diff_path)
+    report["locked_broken"] = diff["locked_broken"]
+    (out / "flow_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    _print_json(report)
+    return EXIT_OK if report["ok"] else EXIT_FAIL
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="banyue", description="板跃开发板Agent：设计、审计与固件同源生成"
@@ -183,6 +259,42 @@ def build_parser() -> argparse.ArgumentParser:
     p_report.add_argument("file", help="设计模型 JSON 文件")
     p_report.add_argument("--out", required=True, help="输出目录")
     p_report.set_defaults(func=cmd_report)
+
+    p_flow = sub.add_parser("flow", help="一条命令跑通原理图、PCB 与制造文件")
+    flow_sub = p_flow.add_subparsers(dest="flow_command", required=True)
+
+    p_build = flow_sub.add_parser("build", help="从 design.json 生成工程与制造文件")
+    p_build.add_argument("file", help="设计模型 JSON 文件")
+    p_build.add_argument("--out", required=True, help="输出目录")
+    p_build.add_argument("--project", help="已有 .eprj3 工程路径；缺省时新建工程")
+    p_build.add_argument("--project-name", help="工程显示名，缺省用设计名")
+    p_build.add_argument("--new", action="store_true", help="新建工程（默认）")
+    p_build.add_argument("--reuse", action="store_true", help="复用同名工程")
+    p_build.add_argument("--session", help="复用指定的 lceda-pro 会话")
+    p_build.add_argument("--exe", help="lceda-pro 可执行文件路径")
+    p_build.add_argument("--no-layout", action="store_true", help="跳过自动布局")
+    p_build.add_argument("--no-route", action="store_true", help="跳过自动布线")
+    p_build.add_argument(
+        "--stage",
+        action="append",
+        choices=["sch", "pcb", "verify", "export"],
+        help="只跑到指定阶段，可重复",
+    )
+    p_build.set_defaults(func=cmd_flow_build)
+
+    p_revise = flow_sub.add_parser("revise", help="改版：比对冻结项并在同一工程重建复验")
+    p_revise.add_argument("old", help="改版前 design.json")
+    p_revise.add_argument("new", help="改版后 design.json")
+    p_revise.add_argument("--out", required=True, help="输出目录")
+    p_revise.add_argument("--project", help="已有 .eprj3 工程路径")
+    p_revise.add_argument("--project-name", help="工程显示名，缺省用新设计名")
+    p_revise.add_argument("--new", action="store_true", help="改版时新建工程")
+    p_revise.add_argument("--force", action="store_true", help="冻结项被破坏时仍继续")
+    p_revise.add_argument("--session", help="复用指定的 lceda-pro 会话")
+    p_revise.add_argument("--exe", help="lceda-pro 可执行文件路径")
+    p_revise.add_argument("--no-layout", action="store_true", help="跳过自动布局")
+    p_revise.add_argument("--no-route", action="store_true", help="跳过自动布线")
+    p_revise.set_defaults(func=cmd_flow_revise)
 
     return parser
 

@@ -69,25 +69,50 @@ class Component:
     footprint: str = ""
     manufacturer_part: str = ""
     locked: bool = False
+    # 系统库检索：优先用立创 C 号精确命中，其次用关键字。
+    lcsc: str = ""
+    search: str = ""
+    # 原理图摆放建议坐标（0.01in），缺省由流水线按网格排布。
+    sch_xy: tuple[float, float] | None = None
+    # 逻辑引脚名 -> 符号引脚名，用于 design.json 与具体库符号解耦。
+    pin_map: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "Component":
+        xy = data.get("sch_xy")
+        if xy is not None:
+            if not isinstance(xy, (list, tuple)) or len(xy) != 2:
+                raise ValueError("sch_xy 必须是 [x, y]")
+            xy = (float(xy[0]), float(xy[1]))
         return cls(
             ref=str(data["ref"]).strip(),
             value=str(data.get("value", "")),
             footprint=str(data.get("footprint", "")),
             manufacturer_part=str(data.get("manufacturer_part", "")),
             locked=bool(data.get("locked", False)),
+            lcsc=str(data.get("lcsc", "")),
+            search=str(data.get("search", "")),
+            sch_xy=xy,
+            pin_map={str(k): str(v) for k, v in (data.get("pin_map") or {}).items()},
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "ref": self.ref,
             "value": self.value,
             "footprint": self.footprint,
             "manufacturer_part": self.manufacturer_part,
             "locked": self.locked,
         }
+        if self.lcsc:
+            payload["lcsc"] = self.lcsc
+        if self.search:
+            payload["search"] = self.search
+        if self.sch_xy:
+            payload["sch_xy"] = list(self.sch_xy)
+        if self.pin_map:
+            payload["pin_map"] = dict(self.pin_map)
+        return payload
 
 
 @dataclass

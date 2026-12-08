@@ -1,6 +1,6 @@
 # 板跃 BoardYue · 硬件开发 Agent
 
-> **以嘉立创EDA CLI 与 `.eprj3` 工程文件为起点**，把「构想 → 生成 → 打样 → 调试 → 交付」串成一条可追溯流水线。
+> **从一句产品构想出发**，Agent 先把它拆成可校验的 `design.json`，再由一条命令驱动嘉立创EDA生成可编辑工程与制造文件，并在改版时比对冻结约束、闭环复验。
 >
 > 参赛话题：`#嘉立创EDA AI生态热身赛`　赛道：AI Agent（独立 Agent / Agent Skill / Workflow）
 >
@@ -10,12 +10,13 @@
 
 板跃是一个本地运行的工具型 Agent。它不另造数据格式，而是直接驱动 **嘉立创EDA专业版**：
 
-- 用 CLI 建立无界面会话，打开 `.eprj3` 工程；
-- 在工程里写网络、放器件、连导线、跑 ERC/DRC、布局布线；
+- 用 CLI 建立无界面会话，新建工程并生成原理图（器件、网络、ERC）；
+- 把原理图转到 PCB，画板框、自动布局、自动布线，跑 DRC 与飞线检查；
 - 导出 Gerber、钻孔、BOM、坐标文件；
-- 由同一份设计模型生成固件 `board_config.h` 与 WPS 可直接打开的 docx/xlsx/pptx。
+- 由同一份设计模型生成固件 `board_config.h` 与 WPS 可直接打开的 docx/xlsx/pptx；
+- 改版时先比对冻结项，再在同一工程重建并复验。
 
-Agent 的产物是**可回读、可继续编辑的工程文件本身**，不是一段建议文本。
+Agent 的产物是**可回读、可继续编辑的工程文件本身**，不是一段建议文本。从「构想」到 `design.json` 由 Agent（大模型）完成；从 `design.json` 到工程与制造文件由 `banyue flow` 确定性完成，全程可重跑。
 
 ## 功能
 
@@ -26,6 +27,8 @@ Agent 的产物是**可回读、可继续编辑的工程文件本身**，不是�
 | `banyue sessions` / `banyue close` | 查看 / 关闭会话 |
 | `banyue invoke <脚本.js>` | 在会话中执行 EDA JS API 脚本 |
 | `banyue design validate <design.json>` | 校验设计模型（GPIO 冲突、strapping 引脚、网络与引脚一致性） |
+| `banyue flow build <design.json> --out <dir>` | **全链路**：新建/复用工程 → 原理图 → 转 PCB → 板框/布局/布线 → ERC/DRC/飞线 → Gerber/BOM/坐标 + BSP/文档 |
+| `banyue flow revise <旧.json> <新.json> --out <dir>` | 改版：比对器件/网络/冻结项，未破坏约束时在同一工程重建并复验 |
 | `banyue bsp gen <design.json> --out <dir>` | 生成固件引脚头文件 `board_config.h` |
 | `banyue report <design.json> --out <dir>` | 生成设计说明 docx、BOM xlsx、测试记录 xlsx、评审 pptx |
 
@@ -38,9 +41,9 @@ cd <仓库目录>
 python -m pip install -e .
 ```
 
-只有 `doctor / open / invoke` 这些实时操作需要本机安装 **嘉立创EDA专业版（含 CLI）**；下面三个案例完全离线，不装 EDA 也能跑。
+只有 `doctor / open / invoke / flow` 这些实时操作需要本机安装 **嘉立创EDA专业版（含 CLI）**；下面案例 1–3 完全离线，不装 EDA 也能跑。
 
-## 三个可运行案例
+## 四个可运行案例
 
 三个案例均通过统一入口执行，也可用 `banyue` 命令替代 `python -m banyue.cli`。
 
@@ -90,7 +93,47 @@ python -m banyue.cli report examples/vest_mb.design.json --out build/case3
 | `VEST-MB_测试记录.xlsx` | 8 条测试项 |
 | `VEST-MB_评审.pptx` | 6 页 |
 
-一键跑完三个案例并自动断言：
+### 案例 4：从设计模型到可打样工程（全链路，需要 EDA）
+
+```powershell
+python -m banyue.cli flow build examples/vest_mb.design.json --out build/case4 --new --project-name BANYUE-CASE4
+```
+
+这一条命令依次完成：
+
+| 阶段 | 动作 | 报告字段 |
+| --- | --- | --- |
+| project | 新建工程，拿到 Board/原理图页/PCB | `project.created=true` |
+| sch | 放 20 个器件、按网络打 92 个网络标签、62 个未用引脚置 NC | `sch.erc.errors=0`、`sch.unresolved=[]` |
+| pcb | 原理图转 PCB、画 45×35mm 板框、自动布局、自动布线 | `pcb.componentCount=20` |
+| verify | ERC / DRC / 飞线复验 | `verify.ratlines.count=0` |
+| export | Gerber/BOM/坐标/网表/PCB 信息 + BSP + docx/xlsx/pptx | `export.files` 5 个文件 |
+
+预期退出码 0，关键断言：
+
+```text
+sch.erc.errors == 0
+sch.unresolved == []
+pcb.componentCount == 20
+verify.ratlines.count == 0
+export.files 包含 Gerber/BOM/PickAndPlace/Netlist/PCB_Info
+```
+
+只验证原理图与板框、跳过耗时的布局布线：
+
+```powershell
+python -m banyue.cli flow build examples/vest_mb.design.json --out build/case4-quick --new --project-name BANYUE-QUICK --stage sch --stage pcb --no-layout --no-route
+```
+
+改版复验（v0.2 去掉外部 ADS1115，呼吸带直连 GPIO0）：
+
+```powershell
+python -m banyue.cli flow revise examples/vest_mb.design.json examples/vest_mb_v02.design.json --out build/case5 --project "<案例4 生成的工程.eprj3>"
+```
+
+先输出 `design_diff.json`；若改动碰到 `locked` 中的板框、器件或约束，命令在进入 EDA 前就以退出码 1 拒绝，除非显式 `--force`。
+
+一键跑完三个离线案例并自动断言：
 
 ```powershell
 python scripts/run_cases.py
@@ -104,15 +147,16 @@ python scripts/run_cases.py
 python -m unittest discover -s tests
 ```
 
-当前 18 个测试全部通过，覆盖设计模型校验、BSP 生成、办公文档结构与 BOM 内容。
+当前 22 个测试全部通过，覆盖设计模型校验、BSP 生成、办公文档结构、BOM 内容与改版差异/冻结项校验。
 
 ## 目录结构
 
 ```text
-src/banyue/         lceda.py(CLI 封装) models.py(设计模型) bsp.py cli.py report.py
-examples/           vest_mb.design.json（VEST-MB 设计模型）
+src/banyue/         lceda.py(CLI 封装) models.py(设计模型) flow.py(全链路) js/(EDA 脚本模板)
+                    bsp.py report.py cli.py
+examples/           vest_mb.design.json（v0.1） vest_mb_v02.design.json（改版示例）
 tests/              单元测试
-scripts/run_cases.py 三个案例的自动执行与断言
+scripts/run_cases.py 三个离线案例的自动执行与断言
 references/         设计约束与已知问题记录
 build/              生成产物（不入库）
 ```
@@ -139,7 +183,10 @@ build/              生成产物（不入库）
 
 ## 已知限制
 
+- 原理图连通性用网络标签实现（标签直接落在引脚坐标），保证 ERC 0 error 与网表可复验，但不是手工风格的长导线；需要美观走线时可在 EDA 里继续编辑。
+- J3 呼吸带与 M1 马达在系统库里用 2.54mm 2Pin 连接器符号占位（真实物料是软排线/马达），BOM 中已标注，选型确认后替换即可。
 - PCB 当前保留 2 条 `Slot Region to Track` 提示（USB-C 外壳槽位与 USB_5V 间距 0 / 4.6 mil），记录为已知项，打样前人工确认；
+- 设计模型里声明了 `locked.known_issues` 或 `locked.drc_allowlist` 时，DRC 提示记录为不阻断项；没有声明时 DRC 非零会判定全链路失败。
 - DFM 自动预检在 CLI 无界面会话不可用（`NOT_PRIVATE`），需人工复核；
 - 高速/射频/高压仅做规则审计，不自动判定合规。
 
