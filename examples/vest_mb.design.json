@@ -13,26 +13,26 @@
     {"signal": "PAIR_KEY", "gpio": 3, "peripheral": "GPIO", "locked": true}
   ],
   "components": [
-    {"ref": "U1", "value": "ESP32-C3-MINI-1", "footprint": "ESP32-C3-MINI-1", "locked": true, "search": "ESP32-C3-MINI-1", "sch_xy": [250, 220], "pin_map": {"GPIO4": "IO4", "GPIO5": "IO5", "GPIO6": "IO6", "GPIO7": "IO7", "GPIO10": "IO10"}},
-    {"ref": "U2", "value": "LSM6DS3TR-C", "footprint": "LGA-14", "locked": true, "search": "LSM6DS3TR-C", "sch_xy": [520, 220]},
-    {"ref": "U3", "value": "ADS1115", "footprint": "VSSOP-10", "search": "ADS1115IRUGR", "sch_xy": [800, 220]},
-    {"ref": "U4", "value": "TP4056", "footprint": "SOP-8", "search": "TP4056", "sch_xy": [1020, 220], "pin_map": {"IN": "VCC"}},
-    {"ref": "U5", "value": "DW01A", "footprint": "SOT-23-6", "search": "DW01A", "sch_xy": [200, 430], "pin_map": {"GND": "VSS"}},
-    {"ref": "Q1", "value": "FS8205A", "footprint": "TSSOP-8", "search": "FS8205A", "sch_xy": [760, 430]},
-    {"ref": "Q2", "value": "AO3400", "footprint": "SOT-23", "search": "AO3400", "sch_xy": [1020, 430]},
-    {"ref": "D1", "value": "SS14", "footprint": "SMA", "search": "SS14", "sch_xy": [1020, 760]},
-    {"ref": "U6", "value": "ME6211C33", "footprint": "SOT-23-5", "search": "ME6211C33M5G", "sch_xy": [480, 430], "pin_map": {"IN": "VIN", "OUT": "VOUT", "GND": "VSS"}},
-    {"ref": "J1", "value": "TYPE-C-31-M-12", "footprint": "USB-C-16P", "manufacturer_part": "C165948", "lcsc": "C165948", "locked": true, "sch_xy": [180, 620]},
-    {"ref": "J2", "value": "JST-PH2.0", "footprint": "CONN-2P", "locked": true, "search": "PH2.0-2P", "sch_xy": [480, 620], "pin_map": {"+": "1", "-": "2"}},
-    {"ref": "J3", "value": "呼吸带2Pin", "footprint": "CONN-2P", "search": "XH2.54-2P", "sch_xy": [760, 620]},
-    {"ref": "M1", "value": "0820扁平马达", "footprint": "MOTOR-2P", "search": "XH2.54-2P", "sch_xy": [1020, 620], "pin_map": {"+": "1", "-": "2"}},
-    {"ref": "SW1", "value": "模式键", "footprint": "SMD-3x4", "search": "TS-1187A-B-E-B", "sch_xy": [180, 760], "pin_map": {"1": "A", "2": "C"}},
-    {"ref": "SW2", "value": "配对键", "footprint": "SMD-3x4", "search": "TS-1187A-B-E-B", "sch_xy": [480, 760], "pin_map": {"1": "A", "2": "C"}},
-    {"ref": "LED1", "value": "WS2812B", "footprint": "LED-5050", "search": "WS2812B", "sch_xy": [760, 760], "pin_map": {"DI": "DIN"}},
-    {"ref": "R1", "value": "2.4kΩ", "footprint": "R0603", "manufacturer_part": "C114611", "lcsc": "C114611", "sch_xy": [150, 520]},
-    {"ref": "R2", "value": "10kΩ", "footprint": "R0603", "manufacturer_part": "C5545157", "lcsc": "C5545157", "sch_xy": [330, 620]},
-    {"ref": "R3", "value": "5.1kΩ", "footprint": "R0603", "manufacturer_part": "C269716", "lcsc": "C269716", "sch_xy": [120, 720]},
-    {"ref": "R4", "value": "5.1kΩ", "footprint": "R0603", "manufacturer_part": "C269716", "lcsc": "C269716", "sch_xy": [120, 660]}
+    {"ref": "U1", "value": "ESP32-C3-MINI-1", "footprint": "ESP32-C3-MINI-1", "locked": true, "search": "ESP32-C3-MINI-1", "sch_xy": [250, 220], "pin_map": {"GPIO4": "IO4", "GPIO5": "IO5", "GPIO6": "IO6", "GPIO7": "IO7", "GPIO10": "IO10"}, "pcb_xy": [1090.1234, -508.5912], "pcb_rotation": 90},
+    {"ref": "U2", "value": "LSM6DS3TR-C", "footprint": "LGA-14", "locked": true, "search": "LSM6DS3TR-C", "sch_xy": [520, 220], "pcb_xy": [1390.4934, -696.3043], "pcb_rotation": -90},
+    {"ref": "U3", "value": "ADS1115", "footprint": "VSSOP-10", "search": "ADS1115IRUGR", "sch_xy": [800, 220], "pcb_xy": [1460.9761, -828.0077], "pcb_rotation": 90},
+    {"ref": "U4", "value": "TP4056", "footprint": "SOP-8", "search": "TP4056", "sch_xy": [1020, 220], "pin_map": {"IN": "VCC"}, "pcb_xy": [833.4232, -1081.1717], "pcb_rotation": 180},
+    {"ref": "U5", "value": "DW01A", "footprint": "SOT-23-6", "search": "DW01A", "sch_xy": [200, 430], "pin_map": {"GND": "VSS"}, "pcb_xy": [641.9957, -1172.1962], "pcb_rotation": -90},
+    {"ref": "Q1", "value": "FS8205A", "footprint": "TSSOP-8", "search": "FS8205A", "sch_xy": [760, 430], "pcb_xy": [633.5347, -902.4802], "pcb_rotation": 180},
+    {"ref": "Q2", "value": "AO3400", "footprint": "SOT-23", "search": "AO3400", "sch_xy": [1020, 430], "pcb_xy": [1400.2464, -532.6223], "pcb_rotation": -90},
+    {"ref": "D1", "value": "SS14", "footprint": "SMA", "search": "SS14", "sch_xy": [1020, 760], "pcb_xy": [1462.5296, -1201.6923], "pcb_rotation": 90},
+    {"ref": "U6", "value": "ME6211C33", "footprint": "SOT-23-5", "search": "ME6211C33M5G", "sch_xy": [480, 430], "pin_map": {"IN": "VIN", "OUT": "VOUT", "GND": "VSS"}, "pcb_xy": [1056.9367, -968.1757], "pcb_rotation": 180},
+    {"ref": "J1", "value": "TYPE-C-31-M-12", "footprint": "USB-C-16P", "manufacturer_part": "C165948", "lcsc": "C165948", "locked": true, "sch_xy": [180, 620], "pcb_xy": [423.3589, -391.9694], "pcb_rotation": -90},
+    {"ref": "J2", "value": "JST-PH2.0", "footprint": "CONN-2P", "locked": true, "search": "PH2.0-2P", "sch_xy": [480, 620], "pin_map": {"+": "1", "-": "2"}, "pcb_xy": [1144.0788, -1334.2829], "pcb_rotation": 180},
+    {"ref": "J3", "value": "呼吸带2Pin", "footprint": "CONN-2P", "search": "XH2.54-2P", "sch_xy": [760, 620], "pcb_xy": [1737.3146, -746.7643], "pcb_rotation": 90},
+    {"ref": "M1", "value": "0820扁平马达", "footprint": "MOTOR-2P", "search": "XH2.54-2P", "sch_xy": [1020, 620], "pin_map": {"+": "1", "-": "2"}, "pcb_xy": [1737.3146, -1195.5823], "pcb_rotation": 90},
+    {"ref": "SW1", "value": "模式键", "footprint": "SMD-3x4", "search": "TS-1187A-B-E-B", "sch_xy": [180, 760], "pin_map": {"1": "A", "2": "C"}, "pcb_xy": [1473.0784, -342.4852], "pcb_rotation": 180},
+    {"ref": "SW2", "value": "配对键", "footprint": "SMD-3x4", "search": "TS-1187A-B-E-B", "sch_xy": [480, 760], "pin_map": {"1": "A", "2": "C"}, "pcb_xy": [1256.8232, -965.2782], "pcb_rotation": 90},
+    {"ref": "LED1", "value": "WS2812B", "footprint": "LED-5050", "search": "WS2812B", "sch_xy": [760, 760], "pin_map": {"DI": "DIN"}, "pcb_xy": [792.8272, -879.6382], "pcb_rotation": 180},
+    {"ref": "R1", "value": "2.4kΩ", "footprint": "R0603", "manufacturer_part": "C114611", "lcsc": "C114611", "sch_xy": [150, 520], "pcb_xy": [481.5152, -891.5332], "pcb_rotation": 0},
+    {"ref": "R2", "value": "10kΩ", "footprint": "R0603", "manufacturer_part": "C5545157", "lcsc": "C5545157", "sch_xy": [330, 620], "pcb_xy": [481.5152, -813.8322], "pcb_rotation": 0},
+    {"ref": "R3", "value": "5.1kΩ", "footprint": "R0603", "manufacturer_part": "C269716", "lcsc": "C269716", "sch_xy": [120, 720], "pcb_xy": [595.1509, -166.5312], "pcb_rotation": -90},
+    {"ref": "R4", "value": "5.1kΩ", "footprint": "R0603", "manufacturer_part": "C269716", "lcsc": "C269716", "sch_xy": [120, 660], "pcb_xy": [672.8519, -166.5312], "pcb_rotation": -90}
   ],
   "nets": [
     {"name": "GND", "members": ["U1:GND", "U2:GND", "U3:GND", "U4:GND", "U5:GND", "U6:GND", "Q1:S2", "J1:GND", "J1:EH", "J3:2", "LED1:GND", "R1:2", "R3:2", "R4:2", "SW1:2", "SW2:2"]},
@@ -65,9 +65,10 @@
     "antenna_keepout_mm": 15,
     "motor_imu_min_mm": 10,
     "power_tree": "USB-C 5V -> TP4056 -> DW01A/FS8205A -> ME6211 -> 3V3",
-    "drc_allowlist": ["Slot Region to Track"],
+    "drc_allowlist": ["Slot Region to Track", "Hole to Hole"],
     "known_issues": [
       "Slot Region to Track ×2：USB_5V 与 J1 金属化外壳槽位间距 0 / 4.6 mil，本版接受，打样前人工确认",
+      "Hole to Hole ×4：J1（TYPE-C-31-M-12）外壳孔与相邻孔 8.4 mil，小于默认 11.8 mil，属封装固定几何，打样前与板厂确认",
       "DFM 自动预检在 CLI 会话不可用（NOT_PRIVATE），需人工复核 6.5 mil 间距与钻孔规格"
     ]
   }

@@ -3,11 +3,23 @@ const CONFIG = JSON.parse(__CONFIG__);
 const wait = ms => new Promise(r => eda.sys_Timer.setTimeoutTimer('banyue-v-' + Math.random(), ms, r));
 const result = {};
 
-// 原理图 ERC
-try {
-  const tabId = await eda.dmt_EditorControl.openDocument(CONFIG.pageUuid);
+async function openReady(uuid, label) {
+  const tabId = await eda.dmt_EditorControl.openDocument(uuid);
+  if (!tabId) throw new Error(label + ' openDocument 失败');
   await eda.dmt_EditorControl.activateDocument(tabId);
-  await eda.dmt_EditorControl.waitForDocumentReady(tabId, 30000);
+  let ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
+  if (!ready) {
+    await wait(3000);
+    await eda.dmt_EditorControl.activateDocument(tabId);
+    ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
+  }
+  if (!ready) throw new Error(label + ' 未就绪: ' + tabId);
+  return tabId;
+}
+
+// 先验原理图 ERC。
+try {
+  await openReady(CONFIG.pageUuid, '原理图页');
   const raw = await eda.sch_Drc.check(true, false, true);
   const list = Array.isArray(raw) ? raw : [];
   result.erc = {
@@ -25,17 +37,9 @@ try {
   result.ercError = String(e).slice(0, 300);
 }
 
-// PCB DRC + 飞线
+// 再验 PCB：DRC + 飞线。
 try {
-  const tabId = await eda.dmt_EditorControl.openDocument(CONFIG.pcbUuid);
-  await eda.dmt_EditorControl.activateDocument(tabId);
-  let ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
-  if (!ready) {
-    await wait(3000);
-    await eda.dmt_EditorControl.activateDocument(tabId);
-    ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, 60000);
-  }
-  if (!ready) throw new Error('PCB 未就绪: ' + tabId);
+  await openReady(CONFIG.pcbUuid, 'PCB');
   await wait(1200);
   const raw = await eda.pcb_Drc.check(true, false, true);
   const list = Array.isArray(raw) ? raw : [];

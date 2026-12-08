@@ -187,7 +187,7 @@ def cmd_flow_revise(args: argparse.Namespace) -> int:
         )
         return EXIT_FAIL
 
-    mode = "new" if args.new else ("project" if args.project else "reuse")
+    mode = "new" if args.new_project else ("project" if args.project else "reuse")
     runner = FlowRunner(
         new,
         out,
@@ -288,7 +288,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_revise.add_argument("--out", required=True, help="输出目录")
     p_revise.add_argument("--project", help="已有 .eprj3 工程路径")
     p_revise.add_argument("--project-name", help="工程显示名，缺省用新设计名")
-    p_revise.add_argument("--new", action="store_true", help="改版时新建工程")
+    p_revise.add_argument("--new-project", dest="new_project", action="store_true", help="改版时新建工程")
     p_revise.add_argument("--force", action="store_true", help="冻结项被破坏时仍继续")
     p_revise.add_argument("--session", help="复用指定的 lceda-pro 会话")
     p_revise.add_argument("--exe", help="lceda-pro 可执行文件路径")

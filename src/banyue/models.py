@@ -74,6 +74,9 @@ class Component:
     search: str = ""
     # 原理图摆放建议坐标（0.01in），缺省由流水线按网格排布。
     sch_xy: tuple[float, float] | None = None
+    # PCB 摆放约束（mil），缺省由自动布局决定。
+    pcb_xy: tuple[float, float] | None = None
+    pcb_rotation: float = 0.0
     # 逻辑引脚名 -> 符号引脚名，用于 design.json 与具体库符号解耦。
     pin_map: dict[str, str] = field(default_factory=dict)
 
@@ -84,6 +87,11 @@ class Component:
             if not isinstance(xy, (list, tuple)) or len(xy) != 2:
                 raise ValueError("sch_xy 必须是 [x, y]")
             xy = (float(xy[0]), float(xy[1]))
+        pcb_xy = data.get("pcb_xy")
+        if pcb_xy is not None:
+            if not isinstance(pcb_xy, (list, tuple)) or len(pcb_xy) != 2:
+                raise ValueError("pcb_xy 必须是 [x, y]")
+            pcb_xy = (float(pcb_xy[0]), float(pcb_xy[1]))
         return cls(
             ref=str(data["ref"]).strip(),
             value=str(data.get("value", "")),
@@ -93,6 +101,8 @@ class Component:
             lcsc=str(data.get("lcsc", "")),
             search=str(data.get("search", "")),
             sch_xy=xy,
+            pcb_xy=pcb_xy,
+            pcb_rotation=float(data.get("pcb_rotation", 0) or 0),
             pin_map={str(k): str(v) for k, v in (data.get("pin_map") or {}).items()},
         )
 
@@ -110,6 +120,9 @@ class Component:
             payload["search"] = self.search
         if self.sch_xy:
             payload["sch_xy"] = list(self.sch_xy)
+        if self.pcb_xy:
+            payload["pcb_xy"] = list(self.pcb_xy)
+            payload["pcb_rotation"] = self.pcb_rotation
         if self.pin_map:
             payload["pin_map"] = dict(self.pin_map)
         return payload

@@ -1,0 +1,22 @@
+{
+  "components": {
+    "added": [],
+    "removed": [
+      "U3"
+    ],
+    "changed": []
+  },
+  "nets": {
+    "added": [],
+    "removed": [],
+    "changed": [
+      "3V3",
+      "BREATH_ADC",
+      "GND",
+      "I2C_SCL",
+      "I2C_SDA"
+    ]
+  },
+  "locked_broken": [],
+  "board_size_changed": false
+}

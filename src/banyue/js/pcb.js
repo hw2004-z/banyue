@@ -17,6 +17,33 @@ try {
 }
 await eda.dmt_Project.waitForReady(undefined, 60000);
 
+// 设计里给了 PCB 摆放约束时，按约束落位，替代自动布局。
+if (CONFIG.placements && CONFIG.placements.length) {
+  const ids = (await eda.pcb_PrimitiveComponent.getAllPrimitiveId()) || [];
+  const byRef = new Map();
+  for (const id of ids) {
+    const got = await eda.pcb_PrimitiveComponent.get(id);
+    const comp = Array.isArray(got) ? got[0] : got;
+    if (comp && comp.getState_Designator) byRef.set(comp.getState_Designator(), id);
+  }
+  let applied = 0;
+  const missing = [];
+  for (const item of CONFIG.placements) {
+    const id = byRef.get(item.ref);
+    if (!id) {
+      missing.push(item.ref);
+      continue;
+    }
+    await eda.pcb_PrimitiveComponent.modify(id, {
+      x: item.x,
+      y: item.y,
+      rotation: item.rotation || 0
+    });
+    applied += 1;
+  }
+  summary.placements = { applied, missing };
+}
+
 const MM = 39.37007874015748;
 const outline = CONFIG.outline || {};
 const wMm = Number(outline.w || 45);
@@ -114,6 +141,37 @@ if (CONFIG.route) {
   } catch (e) {
     summary.routeError = String(e).slice(0, 300);
   }
+}
+
+// 自动布线残留的飞线：按网络补一段直线，再复验。
+if (CONFIG.route) {
+  let stitched = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const result = await eda.pcb_Document.getRatlines({ limit: 200 });
+    const items = (result && (result.items || result.list || result.data)) || [];
+    if (!items.length) break;
+    for (const item of items.slice(0, 8)) {
+      if (!item.start || !item.end) continue;
+      const power = (CONFIG.powerNets || []).includes(item.net);
+      try {
+        await eda.pcb_PrimitiveLine.create(
+          item.net || '',
+          1,
+          item.start.x,
+          item.start.y,
+          item.end.x,
+          item.end.y,
+          power ? 16 : 8,
+          false
+        );
+        stitched += 1;
+      } catch (e) {
+        summary.stitchError = String(e).slice(0, 200);
+      }
+    }
+    await wait(1500);
+  }
+  summary.stitch = stitched;
 }
 
 const saved = await eda.pcb_Document.save();

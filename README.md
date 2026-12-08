@@ -174,8 +174,21 @@ build/              生成产物（不入库）
 | `VEST-MB_BOM.xlsx` / `VEST-MB_测试记录.xlsx` | Agent 生成的清单与测试记录 |
 | `VEST-MB_评审.pptx` | Agent 生成的评审骨架 |
 
+`deliverables/vest_mb_flow/` 保存 `banyue flow build` 从 `design.json` 新建工程的全链路产物：
+
+| 路径 | 说明 |
+| --- | --- |
+| `project/` | 可继续编辑的 `.eprj3` 工程（原理图 + PCB） |
+| `flow_report.json` | 各阶段结果：ERC 0、19 网络、20 器件、飞线 0、DRC 明细、导出清单 |
+| `fab/` | 本次自动生成的 Gerber/BOM/坐标/网表/PCB 信息 |
+| `firmware/board_config.h` | 与原理图同源的固件引脚头文件 |
+| `docs/` | 自动生成的 docx/xlsx/pptx |
+
+`deliverables/vest_mb_v02_flow/` 保存一次真实改版的产物：去掉外部 ADS1115、呼吸带直连 GPIO0。`design_diff.json` 记录删除 U3、5 个网络变化、冻结项破坏 0 项；重建后 ERC 0、飞线 0、19 器件、5 个制造文件，退出码 0。
+
 ## 验证指标
 
+- 全链路一条命令退出码 0：ERC 0 error、飞线 0、20 器件全部转图并落位；
 - 制造文件可被板厂工具识别；
 - 固件引脚与原理图一致率 100%（同源于设计模型）；
 - 冻结项在增量改版中零变化；
@@ -183,9 +196,11 @@ build/              生成产物（不入库）
 
 ## 已知限制
 
+- 设计模型可带 `pcb_xy` / `pcb_rotation`（mil）布局约束；带了约束就按约束落位，不带则走自动布局。
+- 自动布线后若仍有飞线，流水线会按网络自动补直线并重新复验；DRC 只放行 `locked.drc_allowlist` 里列出的规则类型。
 - 原理图连通性用网络标签实现（标签直接落在引脚坐标），保证 ERC 0 error 与网表可复验，但不是手工风格的长导线；需要美观走线时可在 EDA 里继续编辑。
 - J3 呼吸带与 M1 马达在系统库里用 2.54mm 2Pin 连接器符号占位（真实物料是软排线/马达），BOM 中已标注，选型确认后替换即可。
-- PCB 当前保留 2 条 `Slot Region to Track` 提示（USB-C 外壳槽位与 USB_5V 间距 0 / 4.6 mil），记录为已知项，打样前人工确认；
+- PCB 当前保留 2 条 `Slot Region to Track`（USB_5V 与 J1 外壳槽位 0 / 4.6 mil）和 4 条 `Hole to Hole`（J1 封装孔距 8.4 mil < 默认 11.8 mil），均记录为已知项，打样前人工确认；
 - 设计模型里声明了 `locked.known_issues` 或 `locked.drc_allowlist` 时，DRC 提示记录为不阻断项；没有声明时 DRC 非零会判定全链路失败。
 - DFM 自动预检在 CLI 无界面会话不可用（`NOT_PRIVATE`），需人工复核；
 - 高速/射频/高压仅做规则审计，不自动判定合规。

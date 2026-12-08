@@ -212,14 +212,25 @@ class FlowRunner:
         route_cfg: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         width, height = self.design.board_size_mm or (45.0, 35.0)
+        placements = [
+            {
+                "ref": comp.ref,
+                "x": comp.pcb_xy[0],
+                "y": comp.pcb_xy[1],
+                "rotation": comp.pcb_rotation,
+            }
+            for comp in self.design.components
+            if comp.pcb_xy
+        ]
         config = {
             "pcbUuid": docs["pcbUuid"],
             "schUuid": docs["schematicUuid"],
             "outline": {"w": width, "h": height, "x0": 200, "y0": -50},
-            "layout": self.layout if layout is None else layout,
+            "layout": (self.layout if layout is None else layout) and not placements,
             "route": self.route,
             "powerNets": POWER_NETS,
             "nets": [net.name for net in self.design.nets],
+            "placements": placements,
             "routeConfig": route_cfg or {},
         }
         data = self._run_js("pcb.js", config, "pcb")
@@ -292,9 +303,13 @@ class FlowRunner:
             self.stage_pcb(docs)
         if "verify" in selected:
             self.stage_verify(docs)
-            # 自动布线质量不达标时，保留布局再试两轮更保守的规则。
+            # 只在还有飞线时重布；DRC 提示交给 design.locked.drc_allowlist 判定。
             attempts = 0
-            while self.route and not self.stages["verify"].ok and attempts < 2:
+            while (
+                self.route
+                and int(self.stages["verify"].data.get("ratlines", {}).get("count", 0) or 0) > 0
+                and attempts < 2
+            ):
                 attempts += 1
                 self.stage_pcb(
                     docs,
