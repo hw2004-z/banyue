@@ -56,6 +56,14 @@ banyue ui
 
 默认打开 http://127.0.0.1:8765 ，只监听本机；**窗口关闭后页面就不能访问**。界面可填写构想或变更说明、勾选是否执行真实 EDA，并查看 ERC/DRC/飞线与产物路径；模型密钥只保存在进程内存中。评审可离线打开的实测成果页在 `deliverables/agent-demo/agent-demo.html`。
 
+#### 零成本方案（学生 / 老师 / 零基础）
+
+1. 安装 [Ollama](https://ollama.com/download)，执行 `ollama pull qwen2.5-coder:7b`；
+2. 双击 `start_ui.bat`，展开「模型设置」，点「填入本地免费模型（Ollama）」；
+3. 勾选「执行真实 EDA」，填写想做的东西，点「开始运行」。
+
+嘉立创EDA专业版免费，模型在本机运行，整条链路不产生 API 费用。本地 7B 模型生成质量弱于云端大模型，重要项目建议用云端模型复核。使用中遇到问题或想提建议，可在 [Issues](https://github.com/hw2004-z/banyue/issues) 反馈。
+
 ## 五个可运行案例
 
 案例均通过统一入口执行，也可用 `banyue` 命令替代 `python -m banyue.cli`。
