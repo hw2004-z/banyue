@@ -250,6 +250,13 @@ def cmd_agent_run(args: argparse.Namespace) -> int:
     return EXIT_OK if report["ok"] else EXIT_FAIL
 
 
+def cmd_ui(args: argparse.Namespace) -> int:
+    from .webui import serve
+
+    serve(args.host, args.port, open_browser=not args.no_browser)
+    return EXIT_OK
+
+
 def cmd_agent_revise(args: argparse.Namespace) -> int:
     report = BoardAgent(_make_model(args)).revise(
         args.old,
@@ -341,6 +348,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_agent_revise.add_argument("instruction", help="自然语言变更说明")
     add_agent_options(p_agent_revise)
     p_agent_revise.set_defaults(func=cmd_agent_revise)
+
+    p_ui = sub.add_parser("ui", help="启动本地网页界面（127.0.0.1）")
+    p_ui.add_argument("--host", default="127.0.0.1", help="监听地址，默认仅本机")
+    p_ui.add_argument("--port", type=int, default=8765, help="端口，默认 8765")
+    p_ui.add_argument("--no-browser", action="store_true", help="不自动打开浏览器")
+    p_ui.set_defaults(func=cmd_ui)
 
     p_flow = sub.add_parser("flow", help="一条命令跑通原理图、PCB 与制造文件")
     flow_sub = p_flow.add_subparsers(dest="flow_command", required=True)

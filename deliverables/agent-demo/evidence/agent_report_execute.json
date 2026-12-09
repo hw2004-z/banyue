@@ -1,0 +1,931 @@
+{
+  "ok": true,
+  "kind": "build",
+  "status": "completed",
+  "brief": "",
+  "execute": true,
+  "model": {
+    "mode": "provided",
+    "path": "build/agent_llm/design.json"
+  },
+  "validation": [],
+  "design_path": "build\\agent_llm_exec\\design.json",
+  "board": "BREATH-MB",
+  "version": "0.1",
+  "flow": {
+    "ok": true,
+    "board": "BREATH-MB",
+    "version": "0.1",
+    "mode": "new",
+    "project": {
+      "projectUuid": "6bd3274df10058f6e00f88111fa79b295348e4bf61570afaf160329fa4a71313",
+      "created": true,
+      "friendlyName": "BANYUE-AGENT-LLM",
+      "boardName": "Board1",
+      "schematicUuid": "38cdfcd99506cd2e",
+      "schematicName": "Schematic1",
+      "pageUuid": "13f04a7cda1983e8",
+      "pageName": "P1",
+      "pcbUuid": "6d7158364a9e3cdb",
+      "pcbName": "PCB1"
+    },
+    "stages": {
+      "project": {
+        "ok": true,
+        "stage": "project",
+        "data": {
+          "projectUuid": "6bd3274df10058f6e00f88111fa79b295348e4bf61570afaf160329fa4a71313",
+          "created": true,
+          "friendlyName": "BANYUE-AGENT-LLM",
+          "boardName": "Board1",
+          "schematicUuid": "38cdfcd99506cd2e",
+          "schematicName": "Schematic1",
+          "pageUuid": "13f04a7cda1983e8",
+          "pageName": "P1",
+          "pcbUuid": "6d7158364a9e3cdb",
+          "pcbName": "PCB1"
+        }
+      },
+      "sch": {
+        "ok": true,
+        "stage": "sch",
+        "data": {
+          "placed": [
+            {
+              "ref": "U1",
+              "primitiveId": "b1386df84f981289",
+              "library": "ESP32-C3-MINI-1",
+              "lcsc": "C5290152",
+              "footprint": "WIFIM-SMD_ESP32-C3-MINI-1",
+              "pinCount": 53
+            },
+            {
+              "ref": "U2",
+              "primitiveId": "d73a741bbe07eb8a",
+              "library": "LSM6DS3TR-C",
+              "lcsc": "C967633",
+              "footprint": "LGA-14_L3.0-W2.5-P0.50-TL",
+              "pinCount": 14
+            },
+            {
+              "ref": "U3",
+              "primitiveId": "b3dcb285b00e0196",
+              "library": "ADS1115IRUGR",
+              "lcsc": "C2651328",
+              "footprint": "X2QFN-10_L2.0-W1.5-P0.50-BL",
+              "pinCount": 10
+            },
+            {
+              "ref": "U4",
+              "primitiveId": "05c753fa3f6ece02",
+              "library": "TP4056",
+              "lcsc": "C9900002169",
+              "footprint": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP",
+              "pinCount": 9
+            },
+            {
+              "ref": "U5",
+              "primitiveId": "d9d01550d55f093e",
+              "library": "DW01A",
+              "lcsc": "C2927799",
+              "footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+              "pinCount": 6
+            },
+            {
+              "ref": "Q1",
+              "primitiveId": "2aa8d702d88fa1b2",
+              "library": "FS8205A",
+              "lcsc": "C2830320",
+              "footprint": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+              "pinCount": 6
+            },
+            {
+              "ref": "Q2",
+              "primitiveId": "ce13ec2597d14c35",
+              "library": "AO3400",
+              "lcsc": "C9900013365",
+              "footprint": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BL-2",
+              "pinCount": 3
+            },
+            {
+              "ref": "D1",
+              "primitiveId": "ca546435b3b70653",
+              "library": "SS14",
+              "lcsc": "C9900017063",
+              "footprint": "SOD-323_L1.7-W1.3-LS2.5-RD",
+              "pinCount": 2
+            },
+            {
+              "ref": "U6",
+              "primitiveId": "7a49a1a534284ec6",
+              "library": "ME6211C33M5G",
+              "lcsc": "C42754311",
+              "footprint": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+              "pinCount": 5
+            },
+            {
+              "ref": "J1",
+              "primitiveId": "e13c59c9af42a54c",
+              "library": "TYPE-C-31-M-12",
+              "pinCount": 16
+            },
+            {
+              "ref": "J2",
+              "primitiveId": "cd2064737ba31a85",
+              "library": "PH2.0-2P",
+              "lcsc": "C9900095162",
+              "footprint": "CONN-TH_2P-P2.00_BOSSIE_BX-PH2.0-2PZZ",
+              "pinCount": 2
+            },
+            {
+              "ref": "J3",
+              "primitiveId": "80b55678318347b4",
+              "library": "XH2.54-2P",
+              "lcsc": "C9900004348",
+              "footprint": "CONN-SMD_2P-P2.50-WT",
+              "pinCount": 4
+            },
+            {
+              "ref": "M1",
+              "primitiveId": "21fb2048492590cf",
+              "library": "XH2.54-2P",
+              "lcsc": "C9900004348",
+              "footprint": "CONN-SMD_2P-P2.50-WT",
+              "pinCount": 4
+            },
+            {
+              "ref": "SW1",
+              "primitiveId": "faa477db3597427e",
+              "library": "TS-1187A-B-E-B",
+              "lcsc": "C2885180",
+              "footprint": "SW-SMD_TS-1187A-B-E-B",
+              "pinCount": 4
+            },
+            {
+              "ref": "SW2",
+              "primitiveId": "610afc265405bced",
+              "library": "TS-1187A-B-E-B",
+              "lcsc": "C2885180",
+              "footprint": "SW-SMD_TS-1187A-B-E-B",
+              "pinCount": 4
+            },
+            {
+              "ref": "LED1",
+              "primitiveId": "b22a868c720416bb",
+              "library": "WS2812B",
+              "lcsc": "C9900011976",
+              "footprint": "LED-SMD_4P-L2.0-W1.8-TL",
+              "pinCount": 4
+            },
+            {
+              "ref": "R1",
+              "primitiveId": "4809d2cdc721a8f6",
+              "library": "RC0603FR-072K4L",
+              "pinCount": 2
+            },
+            {
+              "ref": "R2",
+              "primitiveId": "5561d6c01b50cfc4",
+              "library": "AC0603FRE0710KL",
+              "pinCount": 2
+            },
+            {
+              "ref": "R3",
+              "primitiveId": "c4b1566e70bba4f9",
+              "library": "RMC06035.1K1%N",
+              "pinCount": 2
+            },
+            {
+              "ref": "R4",
+              "primitiveId": "70fd661b0506b042",
+              "library": "RMC06035.1K1%N",
+              "pinCount": 2
+            }
+          ],
+          "failures": [],
+          "labelCount": 94,
+          "labelFailures": [],
+          "unresolved": [],
+          "ncSet": 60,
+          "ncFailures": [],
+          "saved": true,
+          "nets": [
+            {
+              "name": "3V3",
+              "pins": 6
+            },
+            {
+              "name": "BAT_MINUS",
+              "pins": 3
+            },
+            {
+              "name": "BREATH_ADC",
+              "pins": 2
+            },
+            {
+              "name": "CC1",
+              "pins": 2
+            },
+            {
+              "name": "CC2",
+              "pins": 2
+            },
+            {
+              "name": "EN",
+              "pins": 2
+            },
+            {
+              "name": "GND",
+              "pins": 44
+            },
+            {
+              "name": "I2C_SCL",
+              "pins": 3
+            },
+            {
+              "name": "I2C_SDA",
+              "pins": 3
+            },
+            {
+              "name": "MODE_KEY",
+              "pins": 2
+            },
+            {
+              "name": "MOTOR_DRIVE",
+              "pins": 2
+            },
+            {
+              "name": "MOTOR_N",
+              "pins": 3
+            },
+            {
+              "name": "OC",
+              "pins": 2
+            },
+            {
+              "name": "OD",
+              "pins": 2
+            },
+            {
+              "name": "PAIR_KEY",
+              "pins": 2
+            },
+            {
+              "name": "PROG",
+              "pins": 2
+            },
+            {
+              "name": "STATUS_LED",
+              "pins": 2
+            },
+            {
+              "name": "USB_5V",
+              "pins": 4
+            },
+            {
+              "name": "VBAT",
+              "pins": 6
+            }
+          ],
+          "erc": {
+            "total": 0,
+            "errors": 0,
+            "warnings": 0,
+            "rules": {},
+            "sample": []
+          }
+        }
+      },
+      "pcb": {
+        "ok": true,
+        "stage": "pcb",
+        "data": {
+          "imported": true,
+          "placements": {
+            "applied": 20,
+            "missing": []
+          },
+          "outline": {
+            "wMm": 45,
+            "hMm": 35,
+            "x0": 200,
+            "y0": -50,
+            "x1": 1971.6535433070867,
+            "y1": -1427.9527559055118,
+            "id": "afbe7ebd03c3ee43"
+          },
+          "route": {
+            "kind": "route",
+            "jobId": "fe-auto-mxg022cf-ne2bqt",
+            "state": "completed",
+            "progress": 100,
+            "logResult": null,
+            "logTail": [
+              {
+                "at": 1796813003283,
+                "level": "info",
+                "message": "写回-createLines 97%"
+              },
+              {
+                "at": 1796813003759,
+                "level": "info",
+                "message": "写回-createLines 98%"
+              },
+              {
+                "at": 1796813004232,
+                "level": "info",
+                "message": "写回-createLines 98%"
+              },
+              {
+                "at": 1796813004665,
+                "level": "info",
+                "message": "写回-createLines 99%"
+              },
+              {
+                "at": 1796813005056,
+                "level": "info",
+                "message": "写回-pour 99%"
+              },
+              {
+                "at": 1796813006589,
+                "level": "info",
+                "message": "写回-done 100%"
+              },
+              {
+                "at": 1796813006750,
+                "level": "info",
+                "message": "已写回：过孔 52、导线 440、新建铺铜 2、重建铺铜 2"
+              },
+              {
+                "at": 1796813006750,
+                "level": "info",
+                "message": "极速引擎布线完成"
+              }
+            ]
+          },
+          "stitch": 0,
+          "saved": true,
+          "componentCount": 20,
+          "lineCount": 453,
+          "viaCount": 52
+        }
+      },
+      "verify": {
+        "ok": true,
+        "stage": "verify",
+        "data": {
+          "erc": {
+            "total": 0,
+            "errors": 0,
+            "warnings": 0,
+            "rules": {},
+            "sample": []
+          },
+          "drc": {
+            "total": 6,
+            "items": [
+              {
+                "type": "Clearance Error",
+                "objType": "Slot Region to Track",
+                "rule": "Safe Spacing"
+              },
+              {
+                "type": "Clearance Error",
+                "objType": "Slot Region to Track",
+                "rule": "Safe Spacing"
+              },
+              {
+                "type": "Clearance Error",
+                "objType": "Hole to Hole",
+                "rule": "Other Spacing"
+              },
+              {
+                "type": "Clearance Error",
+                "objType": "Hole to Hole",
+                "rule": "Other Spacing"
+              },
+              {
+                "type": "Clearance Error",
+                "objType": "Hole to Hole",
+                "rule": "Other Spacing"
+              },
+              {
+                "type": "Clearance Error",
+                "objType": "Hole to Hole",
+                "rule": "Other Spacing"
+              }
+            ],
+            "rules": {
+              ":": 1
+            },
+            "sample": [
+              {
+                "name": "Clearance Error",
+                "list": [
+                  {
+                    "name": "Slot Region to Track",
+                    "list": [
+                      {
+                        "visible": true,
+                        "errorType": "Clearance Error",
+                        "errorObjType": "Slot Region to Track",
+                        "ruleName": "copperThickness1oz",
+                        "ruleTypeName": "Safe Spacing",
+                        "obj1": {
+                          "typeName": "Track",
+                          "suffix": "(USB_5V): e406"
+                        },
+                        "obj2": {
+                          "typeName": "Slot Region",
+                          "suffix": ": e1e55"
+                        },
+                        "layer": "Top Layer",
+                        "explanation": {
+                          "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                          "param": {
+                            "minDistance": "0mil",
+                            "shouldBe": ">= 11.8mil",
+                            "obj1": "Object 1",
+                            "obj2": "object 2",
+                            "type": "ClearanceError"
+                          },
+                          "errData": {
+                            "globalIndex": "err11",
+                            "position": {
+                              "x": 47.082390000000004,
+                              "y": -29.118395
+                            },
+                            "name": "copperThickness1oz",
+                            "obj1": "2bbfb99342ef5d46",
+                            "obj1Type": "Track",
+                            "obj2": "8f281067937ff2abe55",
+                            "obj2Type": "Slot Region",
+                            "minDistance": 0,
+                            "clearance": 1.1811,
+                            "errorType": "Safe Spacing",
+                            "isInSameComponent": false,
+                            "layerIds": [
+                              1,
+                              12
+                            ],
+                            "obj1Suffix": "(USB_5V): e406",
+                            "obj2Suffix": ": e1e55"
+                          }
+                        },
+                        "objs": [
+                          "2bbfb99342ef5d46",
+                          "8f281067937ff2abe55"
+                        ],
+                        "globalIndex": "err11",
+                        "pos": {
+                          "x": 47.082390000000004,
+                          "y": -29.118395
+                        },
+                        "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Slot Region to Track"
+                      },
+                      {
+                        "visible": true,
+                        "errorType": "Clearance Error",
+                        "errorObjType": "Slot Region to Track",
+                        "ruleName": "copperThickness1oz",
+                        "ruleTypeName": "Safe Spacing",
+                        "obj1": {
+                          "typeName": "Track",
+                          "suffix": "(USB_5V): e426"
+                        },
+                        "obj2": {
+                          "typeName": "Slot Region",
+                          "suffix": ": e1e56"
+                        },
+                        "layer": "Top Layer",
+                        "explanation": {
+                          "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                          "param": {
+                            "minDistance": "4.6mil",
+                            "shouldBe": ">= 11.8mil",
+                            "obj1": "Object 1",
+                            "obj2": "object 2",
+                            "type": "ClearanceError"
+                          },
+                          "errData": {
+                            "globalIndex": "err12",
+                            "position": {
+                              "x": 47.08239,
+                              "y": -48.803095
+                            },
+                            "name": "copperThickness1oz",
+                            "obj1": "ad857a27f19c45ec",
+                            "obj1Type": "Track",
+                            "obj2": "8f281067937ff2abe56",
+                            "obj2Type": "Slot Region",
+                            "minDistance": 0.4594899999999995,
+                            "clearance": 1.1811,
+                            "errorType": "Safe Spacing",
+                            "isInSameComponent": false,
+                            "layerIds": [
+                              1,
+                              12
+                            ],
+                            "obj1Suffix": "(USB_5V): e426",
+                            "obj2Suffix": ": e1e56"
+                          }
+                        },
+                        "objs": [
+                          "ad857a27f19c45ec",
+                          "8f281067937ff2abe56"
+                        ],
+                        "globalIndex": "err12",
+                        "pos": {
+                          "x": 47.08239,
+                          "y": -48.803095
+                        },
+                        "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Slot Region to Track"
+                      }
+                    ],
+                    "count": 2,
+                    "title": [
+                      "Slot Region",
+                      "to",
+                      "Track",
+                      "(2)"
+                    ],
+                    "visible": true
+                  },
+                  {
+                    "name": "Hole to Hole",
+                    "list": [
+                      {
+                        "visible": true,
+                        "errorType": "Clearance Error",
+                        "errorObjType": "Hole to Hole",
+                        "ruleName": "otherClearance",
+                        "ruleTypeName": "Other Spacing",
+                        "obj1": {
+                          "typeName": "Hole",
+                          "suffix": "(GND): J1_4"
+                        },
+                        "obj2": {
+                          "typeName": "Hole",
+                          "suffix": "(GND): e12"
+                        },
+                        "layer": "Multi-Layer",
+                        "explanation": {
+                          "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                          "param": {
+                            "minDistance": "8.4mil",
+                            "shouldBe": ">= 11.8mil",
+                            "obj1": "Object 1",
+                            "obj2": "object 2",
+                            "type": "ClearanceError"
+                          },
+                          "errData": {
+                            "globalIndex": "err13",
+                            "position": {
+                              "x": 52.423234682720704,
+                              "y": -22.18251630531724
+                            },
+                            "name": "otherClearance",
+                            "obj1": "8f281067937ff2abe59",
+                            "obj1Type": "Hole",
+                            "obj2": "f78316e3a9b2e069",
+                            "obj2Type": "Hole",
+                            "minDistance": 0.8390737976564304,
+                            "clearance": 1.1811,
+                            "errorType": "Other Spacing",
+                            "isInSameComponent": false,
+                            "layerIds": [
+                              12
+                            ],
+                            "line": {
+                              "type": "Line",
+                              "_start": {
+                                "x": 52.842762700795205,
+                                "y": -22.185246054184766
+                              },
+                              "_end": {
+                                "x": 52.00370666464621,
+                                "y": -22.179786556449713
+                              }
+                            },
+                            "obj1Suffix": "(GND): J1_4",
+                            "obj2Suffix": "(GND): e12"
+                          }
+                        },
+                        "objs": [
+                          "8f281067937ff2abe59",
+                          "f78316e3a9b2e069"
+                        ],
+                        "globalIndex": "err13",
+                        "pos": {
+                          "x": 52.423234682720704,
+                          "y": -22.18251630531724
+                        },
+                        "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Hole"
+                      },
+                      {
+                        "visible": true,
+                        "errorType": "Clearance Error",
+                        "errorObjType": "Hole to Hole",
+                        "ruleName": "otherClearance",
+                        "ruleTypeName": "Other Spacing",
+                        "obj1": {
+                          "typeName": "Hole",
+                          "suffix": "(GND): J1_1"
+                        },
+                        "obj2": {
+                          "typeName": "Hole",
+                          "suffix": "(GND): e13"
+                        },
+                        "layer": "Multi-Layer",
+                        "explanation": {
+                          "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                          "param": {
+                            "minDistance": "8.4mil",
+                            "shouldBe": ">= 11.8mil",
+                            "obj1": "Object 1",
+                            "obj2": "object 2",
+                            "type": "ClearanceError"
+                          },
+                          "errData": {
+                            "globalIndex": "err14",
+                            "position": {
+                              "x": 52.423284417288556,
+                              "y": -56.23748183983441
+                            },
+                            "name": "otherClearance",
+                            "obj1": "8f281067937ff2abe58",
+                            "obj1Type": "Hole",
+                            "obj2": "0e703210078d7981",
+                            "obj2Type": "Hole",
+                            "minDistance": 0.8389754368399869,
+                            "clearance": 1.1811,
+                            "errorType": "Other Spacing",
+                            "isInSameComponent": false,
+                            "layerIds": [
+                              12
+                            ],
+                            "line": {
+                              "type": "Line",
+                              "_start": {
+                                "x": 52.842763027547946,
+                                "y": -56.24024615531259
+                              },
+                              "_end": {
+                                "x": 52.00380580702917,
+                                "y": -56.23471752435623
+                              }
+                            },
+                            "obj1Suffix": "(GND): J1_1",
+                            "obj2Suffix": "(GND): e13"
+                          }
+                        },
+                        "objs": [
+                          "8f281067937ff2abe58",
+                          "0e703210078d7981"
+                        ],
+                        "globalIndex": "err14",
+                        "pos": {
+                          "x": 52.423284417288556,
+                          "y": -56.23748183983441
+                        },
+                        "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Hole"
+                      },
+                      {
+                        "visible": true,
+                        "errorType": "Clearance Error",
+                        "errorObjType": "Hole to Hole",
+                        "ruleName": "otherClearance",
+                        "ruleTypeName": "Other Spacing",
+                        "obj1": {
+                          "typeName": "Hole",
+                          "suffix": "(GND): J1_2"
+                        },
+                        "obj2": {
+                          "typeName": "Hole",
+                          "suffix": "(GND): e23"
+                        },
+                        "layer": "Multi-Layer",
+                        "explanation": {
+                          "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                          "param": {
+                            "minDistance": "11.5mil",
+                            "shouldBe": ">= 11.8mil",
+                            "obj1": "Object 1",
+                            "obj2": "object 2",
+                            "type": "ClearanceError"
+                          },
+                          "errData": {
+                            "globalIndex": "err15",
+                            "position": {
+                              "x": 35.533686323815374,
+                              "y": -56.23717817287863
+                            },
+                            "name": "otherClearance",
+                            "obj1": "8f281067937ff2abe57",
+                            "obj1Type": "Hole",
+                            "obj2": "18078c47265ec731",
+                            "obj2Type": "Hole",
+                            "minDistance": 1.1536692499255703,
+                            "clearance": 1.1811,
+                            "errorType": "Other Spacing",
+                            "isInSameComponent": false,
+                            "layerIds": [
+                              12
+                            ],
+                            "line": {
+                              "type": "Line",
+                              "_start": {
+                                "x": 36.11051068057196,
+                                "y": -56.24061997593931
+                              },
+                              "_end": {
+                                "x": 34.95686196705879,
+                                "y": -56.233736369817954
+                              }
+                            },
+                            "obj1Suffix": "(GND): J1_2",
+                            "obj2Suffix": "(GND): e23"
+                          }
+                        },
+                        "objs": [
+                          "8f281067937ff2abe57",
+                          "18078c47265ec731"
+                        ],
+                        "globalIndex": "err15",
+                        "pos": {
+                          "x": 35.533686323815374,
+                          "y": -56.23717817287863
+                        },
+                        "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Hole"
+                      },
+                      {
+                        "visible": true,
+                        "errorType": "Clearance Error",
+                        "errorObjType": "Hole to Hole",
+                        "ruleName": "otherClearance",
+                        "ruleTypeName": "Other Spacing",
+                        "obj1": {
+                          "typeName": "Hole",
+                          "suffix": "(GND): J1_3"
+                        },
+                        "obj2": {
+                          "typeName": "Hole",
+                          "suffix": "(GND): e24"
+                        },
+                        "layer": "Multi-Layer",
+                        "explanation": {
+                          "str": "{obj1} to {obj2} distance is {minDistance}, should be {shouldBe}",
+                          "param": {
+                            "minDistance": "11.5mil",
+                            "shouldBe": ">= 11.8mil",
+                            "obj1": "Object 1",
+                            "obj2": "object 2",
+                            "type": "ClearanceError"
+                          },
+                          "errData": {
+                            "globalIndex": "err16",
+                            "position": {
+                              "x": 35.533686540868544,
+                              "y": -22.182216565737527
+                            },
+                            "name": "otherClearance",
+                            "obj1": "8f281067937ff2abe60",
+                            "obj1Type": "Hole",
+                            "obj2": "8bbf3fc23bece9d0",
+                            "obj2Type": "Hole",
+                            "minDistance": 1.153667767637238,
+                            "clearance": 1.1811,
+                            "errorType": "Other Spacing",
+                            "isInSameComponent": false,
+                            "layerIds": [
+                              12
+                            ],
+                            "line": {
+                              "type": "Line",
+                              "_start": {
+                                "x": 36.11051041337479,
+                                "y": -22.18561504012615
+                              },
+                              "_end": {
+                                "x": 34.9568626683623,
+                                "y": -22.178818091348898
+                              }
+                            },
+                            "obj1Suffix": "(GND): J1_3",
+                            "obj2Suffix": "(GND): e24"
+                          }
+                        },
+                        "objs": [
+                          "8f281067937ff2abe60",
+                          "8bbf3fc23bece9d0"
+                        ],
+                        "globalIndex": "err16",
+                        "pos": {
+                          "x": 35.533686540868544,
+                          "y": -22.182216565737527
+                        },
+                        "parentId": "DRCTab|_|Errors|_|Clearance Error|_|Hole to Hole"
+                      }
+                    ],
+                    "count": 4,
+                    "title": [
+                      "Hole",
+                      "to",
+                      "Hole",
+                      "(4)"
+                    ],
+                    "visible": true
+                  }
+                ],
+                "visible": true,
+                "count": 6,
+                "title": [
+                  "Clearance Error",
+                  "(6)"
+                ]
+              }
+            ]
+          },
+          "ratlines": {
+            "count": 0,
+            "sample": []
+          },
+          "policy": {
+            "erc_errors": 0,
+            "drc_total": 6,
+            "drc_allowlist": [
+              "Hole to Hole",
+              "Slot Region to Track"
+            ],
+            "drc_blocking": [],
+            "ratlines": 0,
+            "stage_errors": []
+          },
+          "route_retries": 0
+        }
+      },
+      "export": {
+        "ok": true,
+        "stage": "export",
+        "data": {
+          "dir": "E:\\赛事\\build\\agent_llm_exec\\fab",
+          "saved": [
+            {
+              "label": "Gerber",
+              "path": "E:\\赛事\\build\\agent_llm_exec\\fab\\Gerber.zip",
+              "name": "Gerber_PCB1_2026-12-09.zip",
+              "size": 84665,
+              "ok": true
+            },
+            {
+              "label": "BOM",
+              "path": "E:\\赛事\\build\\agent_llm_exec\\fab\\BOM.xlsx",
+              "name": "Export_BOM.xlsx",
+              "size": 8165,
+              "ok": true
+            },
+            {
+              "label": "PickAndPlace",
+              "path": "E:\\赛事\\build\\agent_llm_exec\\fab\\PickAndPlace.xlsx",
+              "name": "Pick_Place",
+              "size": 9130,
+              "ok": true
+            },
+            {
+              "label": "Netlist",
+              "path": "E:\\赛事\\build\\agent_llm_exec\\fab\\Netlist.enet",
+              "name": "Net_List.enet",
+              "size": 58599,
+              "ok": true
+            },
+            {
+              "label": "PCB_Info",
+              "path": "E:\\赛事\\build\\agent_llm_exec\\fab\\PCB_Info.txt",
+              "name": "PCB_INFO",
+              "size": 721,
+              "ok": true
+            }
+          ],
+          "files": [
+            "E:\\赛事\\build\\agent_llm_exec\\fab\\Gerber.zip",
+            "E:\\赛事\\build\\agent_llm_exec\\fab\\BOM.xlsx",
+            "E:\\赛事\\build\\agent_llm_exec\\fab\\PickAndPlace.xlsx",
+            "E:\\赛事\\build\\agent_llm_exec\\fab\\Netlist.enet",
+            "E:\\赛事\\build\\agent_llm_exec\\fab\\PCB_Info.txt"
+          ]
+        }
+      },
+      "docs": {
+        "ok": true,
+        "stage": "docs",
+        "data": {
+          "bsp": "firmware/board_config.h",
+          "reports": "docs/"
+        }
+      }
+    },
+    "failed_stages": [],
+    "report_path": "build\\agent_llm_exec\\flow_report.json"
+  },
+  "report_path": "build\\agent_llm_exec\\agent_report.json"
+}

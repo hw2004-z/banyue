@@ -26,6 +26,7 @@ Agent 的产物是**可回读、可继续编辑的工程文件本身**，不是�
 | `banyue open <工程.eprj3>` | 以无界面会话打开工程 |
 | `banyue sessions` / `banyue close` | 查看 / 关闭会话 |
 | `banyue invoke <脚本.js>` | 在会话中执行 EDA JS API 脚本 |
+| `banyue ui` | 启动本地网页界面（127.0.0.1:8765），可视化生成、改版与执行 |
 | `banyue agent run "<构想>" --out <dir>` | 自然语言生成并校验设计；加 `--execute` 后继续执行全链路 |
 | `banyue agent revise <旧.json> "<变更>" --out <dir>` | 自然语言改版，先校验冻结项，再加 `--execute` 重建复验 |
 | `banyue design validate <design.json>` | 校验设计模型（GPIO 冲突、strapping、网络引用与引脚跨网冲突） |
@@ -44,6 +45,14 @@ python -m pip install -e .
 ```
 
 只有 `doctor / open / invoke / flow` 和 `agent --execute` 需要本机安装 **嘉立创EDA专业版（含 CLI）**。自然语言生成还需要 OpenAI 兼容模型；下面案例 1–4 完全离线，不装 EDA、不配置模型也能跑。
+
+### 图形界面
+
+```powershell
+banyue ui
+```
+
+默认打开 http://127.0.0.1:8765 ，只监听本机。界面可填写构想或变更说明、勾选是否执行真实 EDA，并查看 ERC/DRC/飞线与产物路径；模型密钥只保存在进程内存中。评审可离线打开的实测成果页在 `deliverables/agent-demo/agent-demo.html`。
 
 ## 五个可运行案例
 
