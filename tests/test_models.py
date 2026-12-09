@@ -68,6 +68,29 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(again.locked["motor_imu_min_mm"], 10)
 
 
+class NetValidationTests(unittest.TestCase):
+    def test_unknown_ref_and_pin_conflict_are_errors(self):
+        design = BoardDesign.from_dict(
+            {
+                "name": "NET-TEST",
+                "components": [{"ref": "U1", "value": "MCU"}],
+                "nets": [
+                    {"name": "A", "members": ["U1:1", "U9:1"]},
+                    {"name": "B", "members": ["U1:1", "U1:2"]},
+                ],
+            }
+        )
+        codes = {issue.code for issue in design.validate()}
+        self.assertIn("NET_UNKNOWN_REF", codes)
+        self.assertIn("NET_PIN_CONFLICT", codes)
+
+    def test_locked_board_size_must_match(self):
+        design = BoardDesign.from_dict(
+            {"name": "SIZE", "board_size_mm": [45, 35], "locked": {"board_size_mm": [40, 30]}}
+        )
+        self.assertIn("LOCKED_SIZE_MISMATCH", {issue.code for issue in design.validate()})
+
+
 class ExampleDesignTests(unittest.TestCase):
     def test_vest_mb_example_has_no_errors(self):
         design = BoardDesign.load(EXAMPLES / "vest_mb.design.json")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""三个可运行案例的自动执行与断言：python scripts/run_cases.py"""
+"""四个离线案例的自动执行与断言：python scripts/run_cases.py"""
 
 from __future__ import annotations
 
@@ -55,11 +55,23 @@ def case_report(out: Path) -> None:
             assert "[Content_Types].xml" in package.namelist(), path.name
 
 
+def case_agent(out: Path) -> None:
+    proc = run("agent", "run", "--design", str(DESIGN), "--out", str(out))
+    assert proc.returncode == 0, proc.stderr or proc.stdout
+    report = json.loads((out / "agent_report.json").read_text(encoding="utf-8"))
+    assert report["ok"] is True, report
+    assert report["status"] == "planned", report
+    assert report["board"] == "VEST-MB", report
+    assert report["model"]["mode"] == "provided", report
+    assert (out / "design.json").is_file()
+
+
 def main() -> int:
     cases = [
         ("case1 设计模型校验", lambda tmp: case_validate()),
         ("case2 固件 BSP 生成", lambda tmp: case_bsp(tmp / "case2")),
         ("case3 办公文档生成", lambda tmp: case_report(tmp / "case3")),
+        ("case4 Agent 离线编排", lambda tmp: case_agent(tmp / "case4")),
     ]
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:

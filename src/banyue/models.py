@@ -199,6 +199,16 @@ class BoardDesign:
 
     def validate(self) -> list["Issue"]:
         issues: list[Issue] = []
+        if not self.name:
+            issues.append(Issue("error", "BOARD_EMPTY_NAME", "板卡名称不能为空"))
+        if self.board_size_mm and any(value <= 0 for value in self.board_size_mm):
+            issues.append(Issue("error", "BOARD_INVALID_SIZE", "板框宽高必须大于 0"))
+        locked_size = self.locked.get("board_size_mm")
+        if self.board_size_mm and locked_size is not None:
+            if list(self.board_size_mm) != [float(value) for value in locked_size]:
+                issues.append(
+                    Issue("error", "LOCKED_SIZE_MISMATCH", "board_size_mm 与 locked 中的冻结值不一致")
+                )
         seen_gpio: dict[int, str] = {}
         seen_signal: set[str] = set()
 
@@ -243,9 +253,14 @@ class BoardDesign:
                 issues.append(Issue("error", "COMP_DUPLICATE_REF", f"位号重复: {comp.ref}"))
             refs.add(comp.ref)
 
+        seen_nets: set[str] = set()
+        member_nets: dict[str, str] = {}
         for net in self.nets:
             if not net.name:
                 issues.append(Issue("error", "NET_EMPTY_NAME", "存在空网络名"))
+            elif net.name in seen_nets:
+                issues.append(Issue("error", "NET_DUPLICATE_NAME", f"网络重复定义: {net.name}"))
+            seen_nets.add(net.name)
             if len(net.members) < 2:
                 issues.append(
                     Issue(
@@ -254,6 +269,37 @@ class BoardDesign:
                         f"网络 {net.name} 少于两个连接点",
                     )
                 )
+            for member in net.members:
+                if ":" not in member:
+                    issues.append(
+                        Issue("error", "NET_INVALID_MEMBER", f"{net.name} 的连接点应为 REF:PIN: {member}")
+                    )
+                    continue
+                ref, pin = member.split(":", 1)
+                if not ref or not pin:
+                    issues.append(
+                        Issue("error", "NET_INVALID_MEMBER", f"{net.name} 存在空器件或引脚: {member}")
+                    )
+                    continue
+                if ref not in refs:
+                    issues.append(
+                        Issue("error", "NET_UNKNOWN_REF", f"网络 {net.name} 引用了不存在的器件: {ref}")
+                    )
+                previous = member_nets.get(member)
+                if previous == net.name:
+                    issues.append(
+                        Issue("error", "NET_DUPLICATE_MEMBER", f"网络 {net.name} 重复连接点: {member}")
+                    )
+                elif previous is not None:
+                    issues.append(
+                        Issue(
+                            "error",
+                            "NET_PIN_CONFLICT",
+                            f"连接点 {member} 同时属于 {previous} 与 {net.name}",
+                        )
+                    )
+                else:
+                    member_nets[member] = net.name
 
         return issues
 

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Sequence
 
+from .agent import BoardAgent, OpenAICompatibleModel
 from .bsp import write_bsp
 from .flow import FlowRunner, diff_designs
 from .lceda import Envelope, LcedaCli, LcedaError
@@ -210,6 +212,56 @@ def cmd_flow_revise(args: argparse.Namespace) -> int:
     return EXIT_OK if report["ok"] else EXIT_FAIL
 
 
+def _make_model(args: argparse.Namespace) -> OpenAICompatibleModel | None:
+    base_url = args.base_url or os.environ.get("BANYUE_LLM_BASE_URL", "")
+    model = args.model or os.environ.get("BANYUE_LLM_MODEL", "")
+    if not base_url or not model:
+        return None
+    return OpenAICompatibleModel(
+        base_url=base_url,
+        model=model,
+        api_key=args.api_key or os.environ.get("BANYUE_LLM_API_KEY", ""),
+        timeout=args.model_timeout,
+    )
+
+
+def _agent_flow_options(args: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "project_path": args.project,
+        "mode": "project" if args.project else "new",
+        "session": args.session,
+        "exe": args.exe,
+        "layout": not args.no_layout,
+        "route": not args.no_route,
+        "project_name": args.project_name,
+    }
+
+
+def cmd_agent_run(args: argparse.Namespace) -> int:
+    report = BoardAgent(_make_model(args)).run(
+        args.brief or "",
+        args.out,
+        design_path=args.design,
+        template_path=args.template,
+        execute=args.execute,
+        flow_options=_agent_flow_options(args),
+    )
+    _print_json(report)
+    return EXIT_OK if report["ok"] else EXIT_FAIL
+
+
+def cmd_agent_revise(args: argparse.Namespace) -> int:
+    report = BoardAgent(_make_model(args)).revise(
+        args.old,
+        args.instruction,
+        args.out,
+        execute=args.execute,
+        flow_options=_agent_flow_options(args),
+    )
+    _print_json(report)
+    return EXIT_OK if report["ok"] else EXIT_FAIL
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="banyue", description="板跃开发板Agent：设计、审计与固件同源生成"
@@ -259,6 +311,36 @@ def build_parser() -> argparse.ArgumentParser:
     p_report.add_argument("file", help="设计模型 JSON 文件")
     p_report.add_argument("--out", required=True, help="输出目录")
     p_report.set_defaults(func=cmd_report)
+
+    p_agent = sub.add_parser("agent", help="自然语言构想、变更与 EDA 的统一 Agent 入口")
+    agent_sub = p_agent.add_subparsers(dest="agent_command", required=True)
+
+    def add_agent_options(command: argparse.ArgumentParser) -> None:
+        command.add_argument("--out", required=True, help="任务与产物输出目录")
+        command.add_argument("--execute", action="store_true", help="校验通过后实际执行 EDA")
+        command.add_argument("--base-url", help="OpenAI 兼容服务地址，或设 BANYUE_LLM_BASE_URL")
+        command.add_argument("--api-key", help="模型 API Key，或设 BANYUE_LLM_API_KEY")
+        command.add_argument("--model", help="模型名，或设 BANYUE_LLM_MODEL")
+        command.add_argument("--model-timeout", type=float, default=180.0, help="模型超时秒数")
+        command.add_argument("--project", help="已有 .eprj3 工程；缺省执行时新建工程")
+        command.add_argument("--project-name", help="新建工程显示名")
+        command.add_argument("--session", help="复用指定 EDA 会话")
+        command.add_argument("--exe", help="lceda-pro 可执行文件路径")
+        command.add_argument("--no-layout", action="store_true", help="跳过自动布局")
+        command.add_argument("--no-route", action="store_true", help="跳过自动布线")
+
+    p_agent_run = agent_sub.add_parser("run", help="从构想生成设计，可选执行全链路")
+    p_agent_run.add_argument("brief", nargs="?", help="一句产品构想")
+    p_agent_run.add_argument("--design", help="已有 design.json，跳过模型生成")
+    p_agent_run.add_argument("--template", help="同架构参考 design.json")
+    add_agent_options(p_agent_run)
+    p_agent_run.set_defaults(func=cmd_agent_run)
+
+    p_agent_revise = agent_sub.add_parser("revise", help="从变更说明生成新版设计并校验冻结项")
+    p_agent_revise.add_argument("old", help="改版前 design.json")
+    p_agent_revise.add_argument("instruction", help="自然语言变更说明")
+    add_agent_options(p_agent_revise)
+    p_agent_revise.set_defaults(func=cmd_agent_revise)
 
     p_flow = sub.add_parser("flow", help="一条命令跑通原理图、PCB 与制造文件")
     flow_sub = p_flow.add_subparsers(dest="flow_command", required=True)

@@ -16,7 +16,7 @@
 - 由同一份设计模型生成固件 `board_config.h` 与 WPS 可直接打开的 docx/xlsx/pptx；
 - 改版时先比对冻结项，再在同一工程重建并复验。
 
-Agent 的产物是**可回读、可继续编辑的工程文件本身**，不是一段建议文本。从「构想」到 `design.json` 由 Agent（大模型）完成；从 `design.json` 到工程与制造文件由 `banyue flow` 确定性完成，全程可重跑。
+Agent 的产物是**可回读、可继续编辑的工程文件本身**，不是一段建议文本。`banyue agent run` 接收自然语言构想，调用 OpenAI 兼容模型生成设计；`design.json` 校验、冻结项检查和 EDA 执行全部由本地确定性代码完成。模型响应、校验结果与任务报告均落盘，可重跑、可核验。
 
 ## 功能
 
@@ -26,7 +26,9 @@ Agent 的产物是**可回读、可继续编辑的工程文件本身**，不是�
 | `banyue open <工程.eprj3>` | 以无界面会话打开工程 |
 | `banyue sessions` / `banyue close` | 查看 / 关闭会话 |
 | `banyue invoke <脚本.js>` | 在会话中执行 EDA JS API 脚本 |
-| `banyue design validate <design.json>` | 校验设计模型（GPIO 冲突、strapping 引脚、网络与引脚一致性） |
+| `banyue agent run "<构想>" --out <dir>` | 自然语言生成并校验设计；加 `--execute` 后继续执行全链路 |
+| `banyue agent revise <旧.json> "<变更>" --out <dir>` | 自然语言改版，先校验冻结项，再加 `--execute` 重建复验 |
+| `banyue design validate <design.json>` | 校验设计模型（GPIO 冲突、strapping、网络引用与引脚跨网冲突） |
 | `banyue flow build <design.json> --out <dir>` | **全链路**：新建/复用工程 → 原理图 → 转 PCB → 板框/布局/布线 → ERC/DRC/飞线 → Gerber/BOM/坐标 + BSP/文档 |
 | `banyue flow revise <旧.json> <新.json> --out <dir>` | 改版：比对器件/网络/冻结项，未破坏约束时在同一工程重建并复验 |
 | `banyue bsp gen <design.json> --out <dir>` | 生成固件引脚头文件 `board_config.h` |
@@ -41,11 +43,11 @@ cd <仓库目录>
 python -m pip install -e .
 ```
 
-只有 `doctor / open / invoke / flow` 这些实时操作需要本机安装 **嘉立创EDA专业版（含 CLI）**；下面案例 1–3 完全离线，不装 EDA 也能跑。
+只有 `doctor / open / invoke / flow` 和 `agent --execute` 需要本机安装 **嘉立创EDA专业版（含 CLI）**。自然语言生成还需要 OpenAI 兼容模型；下面案例 1–4 完全离线，不装 EDA、不配置模型也能跑。
 
-## 四个可运行案例
+## 五个可运行案例
 
-三个案例均通过统一入口执行，也可用 `banyue` 命令替代 `python -m banyue.cli`。
+案例均通过统一入口执行，也可用 `banyue` 命令替代 `python -m banyue.cli`。
 
 ### 案例 1：设计模型校验
 
@@ -93,7 +95,34 @@ python -m banyue.cli report examples/vest_mb.design.json --out build/case3
 | `VEST-MB_测试记录.xlsx` | 8 条测试项 |
 | `VEST-MB_评审.pptx` | 6 页 |
 
-### 案例 4：从设计模型到可打样工程（全链路，需要 EDA）
+### 案例 4：Agent 构想生成与离线编排
+
+完全离线、直接复用已有设计：
+
+```powershell
+python -m banyue.cli agent run --design examples/vest_mb.design.json --out build/case4_agent
+```
+
+预期退出码 0，生成 `design.json` 与 `agent_report.json`；报告中 `status=planned`、`model.mode=provided`，不访问模型、不启动 EDA。
+
+配置任一 OpenAI 兼容模型后，可直接输入构想：
+
+```powershell
+$env:BANYUE_LLM_BASE_URL="https://api.openai.com/v1"
+$env:BANYUE_LLM_API_KEY="<你的密钥>"
+$env:BANYUE_LLM_MODEL="<模型名>"
+python -m banyue.cli agent run "做一块45×35mm的ESP32-C3呼吸训练主板，带IMU、呼吸带ADC、马达、两枚按键、RGB灯、USB-C供电和锂电池充电保护；板框与USB-C位置锁定。" --template examples/vest_mb.design.json --out build/case4_llm
+```
+
+自然语言改版：
+
+```powershell
+python -m banyue.cli agent revise examples/vest_mb.design.json "去掉外部ADS1115，呼吸带直连GPIO0" --out build/case4_revise
+```
+
+加 `--execute --project-name BANYUE-AGENT-DEMO` 会在设计校验通过后继续执行 EDA。模型原始响应、设计、校验项、改版差异和失败原因都会保存到输出目录；不加 `--execute` 不会修改硬件工程。
+
+### 案例 5：从设计模型到可打样工程（全链路，需要 EDA）
 
 ```powershell
 python -m banyue.cli flow build examples/vest_mb.design.json --out build/case4 --new --project-name BANYUE-CASE4
@@ -133,13 +162,13 @@ python -m banyue.cli flow revise examples/vest_mb.design.json examples/vest_mb_v
 
 先输出 `design_diff.json`；若改动碰到 `locked` 中的板框、器件或约束，命令在进入 EDA 前就以退出码 1 拒绝，除非显式 `--force`。
 
-一键跑完三个离线案例并自动断言：
+一键跑完四个离线案例并自动断言：
 
 ```powershell
 python scripts/run_cases.py
 ```
 
-预期输出每个案例 `PASS`，最后 `3/3 passed`，退出码 0。
+预期输出每个案例 `PASS`，最后 `4/4 passed`，退出码 0。
 
 ## 单元测试
 
@@ -147,16 +176,17 @@ python scripts/run_cases.py
 python -m unittest discover -s tests
 ```
 
-当前 22 个测试全部通过，覆盖设计模型校验、BSP 生成、办公文档结构、BOM 内容与改版差异/冻结项校验。
+当前 33 个测试全部通过，覆盖 Agent 生成/改版编排、设计模型校验、BSP 生成、办公文档结构、BOM 内容与改版差异/冻结项校验。
 
 ## 目录结构
 
 ```text
-src/banyue/         lceda.py(CLI 封装) models.py(设计模型) flow.py(全链路) js/(EDA 脚本模板)
+src/banyue/         agent.py(构想/改版编排与模型接入) lceda.py(CLI 封装)
+                    models.py(设计模型) flow.py(全链路) js/(EDA 脚本模板)
                     bsp.py report.py cli.py
 examples/           vest_mb.design.json（v0.1） vest_mb_v02.design.json（改版示例）
 tests/              单元测试
-scripts/run_cases.py 三个离线案例的自动执行与断言
+scripts/run_cases.py 四个离线案例的自动执行与断言
 references/         设计约束与已知问题记录
 build/              生成产物（不入库）
 ```
@@ -202,6 +232,7 @@ build/              生成产物（不入库）
 
 ## 已知限制
 
+- 自然语言生成依赖所配置的 OpenAI 兼容模型；模型输出只是候选设计，必须通过本地校验才能执行。测试使用可控模型替身，实际模型质量以 `agent_report.json` 与原始响应为准。
 - 设计模型可带 `pcb_xy` / `pcb_rotation`（mil）布局约束；带了约束就按约束落位，不带则走自动布局。
 - 自动布线后若仍有飞线，流水线会按网络自动补直线并重新复验；DRC 只放行 `locked.drc_allowlist` 里列出的规则类型。
 - 原理图连通性用网络标签实现（标签直接落在引脚坐标），保证 ERC 0 error 与网表可复验，但不是手工风格的长导线；需要美观走线时可在 EDA 里继续编辑。
