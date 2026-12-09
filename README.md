@@ -48,11 +48,13 @@ python -m pip install -e .
 
 ### 图形界面
 
+双击仓库根目录的 `start_ui.bat`，或在终端执行：
+
 ```powershell
 banyue ui
 ```
 
-默认打开 http://127.0.0.1:8765 ，只监听本机。界面可填写构想或变更说明、勾选是否执行真实 EDA，并查看 ERC/DRC/飞线与产物路径；模型密钥只保存在进程内存中。评审可离线打开的实测成果页在 `deliverables/agent-demo/agent-demo.html`。
+默认打开 http://127.0.0.1:8765 ，只监听本机；**窗口关闭后页面就不能访问**。界面可填写构想或变更说明、勾选是否执行真实 EDA，并查看 ERC/DRC/飞线与产物路径；模型密钥只保存在进程内存中。评审可离线打开的实测成果页在 `deliverables/agent-demo/agent-demo.html`。
 
 ## 五个可运行案例
 

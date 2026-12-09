@@ -449,7 +449,11 @@ function renderStatus(info) {
 
 async function refreshStatus() {
   try {
-    renderStatus(await (await fetch('/api/status')).json());
+    const info = await (await fetch('/api/status')).json();
+    renderStatus(info);
+    if (!info.model_from_env) {
+      document.querySelector('details.model').open = true;
+    }
   } catch (err) {
     $('status').innerHTML = '<span class="pill off">本机服务未响应</span>';
   }
@@ -620,7 +624,12 @@ refreshStatus();
 
 def serve(host: str = "127.0.0.1", port: int = 8765, *, open_browser: bool = True) -> None:
     _start_cache_thread()
-    server = ThreadingHTTPServer((host, port), Handler)
+    try:
+        server = ThreadingHTTPServer((host, port), Handler)
+    except OSError as exc:
+        print(f"无法监听 {host}:{port}：{exc}")
+        print("端口可能已被占用；请关闭旧窗口后重试，或用 --port 换一个端口。")
+        return
     url = f"http://{host}:{port}"
     print(f"板跃 BoardYue 图形界面已启动：{url}")
     print("按 Ctrl+C 停止。")
