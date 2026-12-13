@@ -10,10 +10,16 @@ from .models import BoardDesign
 
 
 def macro_name(signal: str) -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", signal).strip("_").upper()
+    text = signal.strip()
+    polarity = ""
+    if text.endswith("+"):
+        polarity, text = "_P", text[:-1]
+    elif text.endswith("-"):
+        polarity, text = "_N", text[:-1]
+    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_").upper()
     if not cleaned:
         raise ValueError(f"无法生成宏名: {signal!r}")
-    return f"BANYUE_PIN_{cleaned}"
+    return f"BANYUE_PIN_{cleaned}{polarity}"
 
 
 def render_board_config(design: BoardDesign) -> str:

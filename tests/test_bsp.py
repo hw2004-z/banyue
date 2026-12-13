@@ -16,6 +16,11 @@ class MacroNameTests(unittest.TestCase):
         self.assertEqual(macro_name("usb-dm"), "BANYUE_PIN_USB_DM")
         self.assertEqual(macro_name("A/B"), "BANYUE_PIN_A_B")
 
+    def test_polarity_suffix_is_preserved(self):
+        self.assertEqual(macro_name("USB_D+"), "BANYUE_PIN_USB_D_P")
+        self.assertEqual(macro_name("USB_D-"), "BANYUE_PIN_USB_D_N")
+        self.assertNotEqual(macro_name("USB_D+"), macro_name("USB_D-"))
+
 
 class RenderTests(unittest.TestCase):
     def test_contains_board_and_pins(self):

@@ -147,7 +147,9 @@ nets([{name,members:["REF:PIN"]}]), locked(object)。
 5. sch_xy 使用 0.01 英寸坐标，pin_map 是逻辑引脚到库符号引脚的映射；未知可省略。
 6. pcb_xy 使用 mil，只有输入明确给出布局约束时才填写。
 7. pins 只放需要分配 GPIO 的片上信号，gpio 必须是 0-21 的整数或 "GPIOx" 字符串；3V3、5V、VBUS、GND、VBAT 等电源与地严禁写入 pins，只能出现在 nets 的连接点里。
-8. 设计必须自洽且可编辑；不能凭空保证 ERC/DRC 或制造合规，后续由 EDA 复验。"""
+8. 立创库常见引脚名必须按库原名填写，不要自造：TYPE-C-31-M-12 的 GND=A1B12/B1A12、VBUS=A4B9/B4A9、CC1=A5、CC2=B5、D+=DP1(A6)/DP2(B6)、D-=DN1(A7)/DN2(B7)、外壳=EH；AMS1117 的引脚为 VIN/VSS/VOUT/CE/NC；其余三脚稳压器统一用 VIN/VOUT/GND，不要臆造 CE/VSS；电阻、电容、LED 用 1/2。
+9. 器件优先选立创基础库与通用封装（R0603、C0603、C0805、LED0603、SOT-23），search 给通用型号或封装；不要用冷门厂商料号当搜索词，否则库匹配会失败。
+10. 设计必须自洽且可编辑；不能凭空保证 ERC/DRC 或制造合规，后续由 EDA 复验。"""
 
 
 def extract_design_json(text: str) -> dict[str, Any]:
