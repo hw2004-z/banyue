@@ -390,6 +390,7 @@ pre{margin:14px 0 0;padding:14px;background:#0f1620;border:1px solid var(--line)
       </div>
       <label>API Key<input id="api_key" type="password" placeholder="sk-..."></label>
       <p class="hint">留空则读取 BANYUE_LLM_* 环境变量。密钥只在本进程内存中使用，不写盘、不进报告。</p>
+      <button type="button" class="ghost" id="deepseekModel">填入 DeepSeek（云端）</button>
       <button type="button" class="ghost" id="localModel">填入本地免费模型（Ollama）</button>
       <p class="hint">先安装 Ollama 并执行 <code>ollama pull qwen2.5-coder:7b</code>，再点上面的按钮；模型名以 <code>ollama list</code> 为准。</p>
     </details>
@@ -576,6 +577,12 @@ async function poll() {
     pollTimer = setTimeout(poll, 2000);
   }
 }
+
+$('deepseekModel').addEventListener('click', () => {
+  $('base_url').value = 'https://api.deepseek.com/v1';
+  $('model').value = 'deepseek-v4-pro';
+  $('api_key').focus();
+});
 
 $('localModel').addEventListener('click', () => {
   $('base_url').value = 'http://127.0.0.1:11434/v1';
