@@ -146,7 +146,8 @@ nets([{name,members:["REF:PIN"]}]), locked(object)。
 4. ESP32-C3 的 GPIO2/8/9 是 strapping 引脚；关键输出不要占用，确需使用时设 allow_strapping=true。
 5. sch_xy 使用 0.01 英寸坐标，pin_map 是逻辑引脚到库符号引脚的映射；未知可省略。
 6. pcb_xy 使用 mil，只有输入明确给出布局约束时才填写。
-7. 设计必须自洽且可编辑；不能凭空保证 ERC/DRC 或制造合规，后续由 EDA 复验。"""
+7. pins 只放需要分配 GPIO 的片上信号，gpio 必须是 0-21 的整数或 "GPIOx" 字符串；3V3、5V、VBUS、GND、VBAT 等电源与地严禁写入 pins，只能出现在 nets 的连接点里。
+8. 设计必须自洽且可编辑；不能凭空保证 ERC/DRC 或制造合规，后续由 EDA 复验。"""
 
 
 def extract_design_json(text: str) -> dict[str, Any]:

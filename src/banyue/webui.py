@@ -387,7 +387,7 @@ pre{margin:14px 0 0;padding:14px;background:#0f1620;border:1px solid var(--line)
       <div class="row">
         <label>服务地址<input id="base_url" placeholder="https://api.deepseek.com/v1"></label>
         <label>模型名<input id="model" placeholder="deepseek-v4-pro"></label>
-      <p class="hint">推荐 deepseek-v4-pro 或 deepseek-chat；不要用 deepseek-reasoner，推理模型容易输出超长、JSON 格式崩坏。</p>
+      <p class="hint">推荐 deepseek-v4-pro 或 deepseek-chat；不要用 deepseek-reasoner，推理模型容易输出超长、JSON 格式崩坏。智谱推荐 glm-5.3-flash 或 glm-5.4，glm-4-flash 上下文太小会报 500。</p>
       </div>
       <label>API Key<input id="api_key" type="password" placeholder="sk-..."></label>
       <p class="hint">留空则读取 BANYUE_LLM_* 环境变量。密钥只在本进程内存中使用，不写盘、不进报告。</p>
@@ -590,7 +590,7 @@ $('deepseekModel').addEventListener('click', () => {
 
 $('zhipuModel').addEventListener('click', () => {
   $('base_url').value = 'https://open.bigmodel.cn/api/paas/v4';
-  $('model').value = 'glm-4-flash';
+  $('model').value = 'glm-5.3-flash';
   $('api_key').focus();
 });
 
