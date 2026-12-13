@@ -387,6 +387,7 @@ pre{margin:14px 0 0;padding:14px;background:#0f1620;border:1px solid var(--line)
       <div class="row">
         <label>服务地址<input id="base_url" placeholder="https://api.deepseek.com/v1"></label>
         <label>模型名<input id="model" placeholder="deepseek-v4-pro"></label>
+      <p class="hint">推荐 deepseek-v4-pro 或 deepseek-chat；不要用 deepseek-reasoner，推理模型容易输出超长、JSON 格式崩坏。</p>
       </div>
       <label>API Key<input id="api_key" type="password" placeholder="sk-..."></label>
       <p class="hint">留空则读取 BANYUE_LLM_* 环境变量。密钥只在本进程内存中使用，不写盘、不进报告。</p>
@@ -457,6 +458,8 @@ async function refreshStatus() {
     renderStatus(info);
     if (!info.model_from_env) {
       document.querySelector('details.model').open = true;
+      if (!$('base_url').value) $('base_url').value = 'https://api.deepseek.com/v1';
+      if (!$('model').value) $('model').value = 'deepseek-v4-pro';
     }
   } catch (err) {
     $('status').innerHTML = '<span class="pill off">本机服务未响应</span>';
